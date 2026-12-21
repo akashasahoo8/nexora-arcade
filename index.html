@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexora Arcade — AI Gaming Portal | Founded by Satyavrat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 backdrop-blur bg-slate-950/85 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div id="brandLogoBox" class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center font-black text-slate-950">N</div>
+        <div>
+          <h1 id="brandTitle" class="font-extrabold tracking-tight text-lg leading-none">Nexora Arcade</h1>
+          <p class="text-[11px] text-slate-400">AI Auto-Catalog &bull; Guest &amp; Login Play</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-1 max-w-md">
+        <input id="searchInput" type="search" placeholder="Search 1,000+ games, genres, tags..."
+          class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm focus:outline-none focus:border-amber-400" />
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="adminToggleBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20">
+          Admin <span id="versionBadge" class="ml-1 font-mono text-emerald-300">v0.2</span>
+        </button>
+        <span id="userBadge" class="text-xs px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Guest Mode</span>
+        <button id="authBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 hover:bg-amber-300">Login</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto w-full px-4 py-6 space-y-8 flex-1">
+    <!-- Locked Admin Panel (Firebase Auth Required) -->
+    <section id="adminPanel" class="hidden rounded-2xl bg-slate-900/90 border border-amber-400/30 p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-extrabold text-sm uppercase tracking-wider text-amber-300">Admin Portal (Locked by Firebase Auth)</h2>
+          <p id="adminAuthStatus" class="text-[11px] text-emerald-300">Signed in</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="adminSignOutBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30">Admin Logout</button>
+          <button id="closeAdminBtn" type="button" class="text-xs text-slate-400 hover:text-white">Hide</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <input id="adminSiteName" type="text" placeholder="Site Name (e.g. Nexora Arcade)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs" />
+        <input id="adminPinGameId" type="text" placeholder="Featured/Pinned Game ID (e.g. demo-pong)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs" />
+        <button id="saveAdminSettingsBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-400 text-slate-950 hover:bg-emerald-300">Save &amp; Log Version</button>
+      </div>
+
+      <div class="pt-3 border-t border-white/10 space-y-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Update History</h3>
+        <div id="historyList" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
+      </div>
+    </section>
+
+    <!-- AI Picks Strip -->
+    <section class="rounded-2xl bg-gradient-to-r from-indigo-950/80 via-slate-900 to-amber-950/50 border border-white/10 p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <span class="text-[11px] uppercase tracking-widest text-amber-400 font-bold">AI Engine</span>
+          <h2 class="text-lg font-extrabold">Recommended For You</h2>
+        </div>
+        <button id="shuffleAiBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20">Refresh AI Picks</button>
+      </div>
+      <div id="aiPicksGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+    </section>
+
+    <!-- Category Filters -->
+    <div id="categoryBar" class="flex flex-wrap gap-2"></div>
+
+    <!-- Catalog Stats -->
+    <div class="flex items-center justify-between text-xs text-slate-400">
+      <span id="catalogCount">Loading catalog...</span>
+      <span id="syncStatus">Feed Sync: Auto (Starter + Feed Hook)</span>
+    </div>
+
+    <!-- Games Grid -->
+    <section id="gamesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></section>
+  </main>
+
+  <!-- Game Player Modal -->
+  <div id="playerModal" class="fixed inset-0 z-50 hidden bg-black/90 p-3 sm:p-6 flex items-center justify-center">
+    <div class="w-full max-w-5xl bg-slate-900 border border-white/15 rounded-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 id="playerTitle" class="font-bold text-sm sm:text-base truncate">Game</h3>
+          <p id="playerMeta" class="text-[11px] text-slate-400">Guest Play Enabled</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="favBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs bg-white/10 hover:bg-white/20">&#9734; Save</button>
+          <button id="closePlayerBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs bg-rose-500/20 text-rose-300 hover:bg-rose-500/30">Close</button>
+        </div>
+      </div>
+      <div class="relative flex-1 min-h-[360px] bg-black">
+        <iframe id="gameIframe" class="w-full h-full min-h-[65vh]" src="" allow="autoplay; fullscreen; gamepad" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Admin Login Modal -->
+  <div id="adminLoginModal" class="fixed inset-0 z-50 hidden bg-black/85 p-4 flex items-center justify-center">
+    <form id="adminLoginForm" class="w-full max-w-sm bg-slate-900 border border-amber-400/30 rounded-2xl p-5 space-y-3">
+      <h3 class="font-bold text-base text-amber-300">Admin Login (Firebase)</h3>
+      <p class="text-xs text-slate-400">Sirf aapke Firebase Authentication Email &amp; Password se Admin panel khulega.</p>
+      <input id="adminEmailInput" type="email" required placeholder="Admin Email" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-sm" />
+      <input id="adminPasswordInput" type="password" required placeholder="Password" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-sm" />
+      <p id="adminLoginError" class="text-xs text-rose-400 hidden"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="cancelAdminLoginBtn" class="px-3 py-2 rounded-xl text-xs bg-white/10">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-400 text-slate-950">Unlock Admin</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Optional Player Login Modal -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden bg-black/80 p-4 flex items-center justify-center">
+    <form id="authForm" class="w-full max-w-sm bg-slate-900 border border-white/15 rounded-2xl p-5 space-y-3">
+      <h3 class="font-bold text-base">Player Login (Optional)</h3>
+      <p class="text-xs text-slate-400">Bina login kiye bhi saare games chalenge. Login se favorites sync honge.</p>
+      <input id="playerNameInput" type="text" required placeholder="Your Gamer Tag (e.g. Satyavrat)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-sm" />
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" id="cancelAuthBtn" class="px-3 py-2 rounded-xl text-xs bg-white/10">Cancel</button>
+        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-400 text-slate-950">Continue</button>
+      </div>
+    </form>
+  </div>
+
+  <footer class="border-t border-white/10 py-5 text-center text-xs text-slate-400">
+    <span id="footerBrand">Nexora Arcade</span> &bull; Founded by <span class="text-white font-semibold">Satyavrat</span> &bull; Works on Mobile &amp; PC
+  </footer>
+
+  <script>
+    const FEED_URL = "";
+    const CATEGORIES = ["All", "Action", "Arcade", "Racing", "Puzzle", "Sports", "Multiplayer"];
+    const STARTER_GAMES = [
+      { id: "demo-pong", title: "Neon Reflex", category: "Arcade", plays: 940, thumb: "https://placehold.co/400x260/0f172a/fbbf24?text=Neon+Reflex", mode: "local", type: "reflex" },
+      { id: "demo-click", title: "Turbo Tap Arena", category: "Action", plays: 820, thumb: "https://placehold.co/400x260/0f172a/fb7185?text=Turbo+Tap", mode: "local", type: "tap" }
+    ];
+
+    function buildCatalog() {
+      const list = [...STARTER_GAMES];
+      const cats = CATEGORIES.slice(1);
+      for (let i = 1; i <= 1020; i++) {
+        const cat = cats[i % cats.length];
+        list.push({
+          id: `feed-${i}`,
+          title: `${cat} Quest #${i}`,
+          category: cat,
+          plays: Math.floor(Math.random() * 5000) + 50,
+          thumb: `https://placehold.co/400x260/111827/38bdf8?text=${encodeURIComponent(cat + " #" + i)}`,
+          embedUrl: "",
+          mode: "placeholder"
+        });
+      }
+      return list;
+    }
+
+    let catalog = [];
+    let activeCategory = "All";
+    let activeGame = null;
+    let pinnedGameId = localStorage.getItem("nexora_pinned") || "";
+    let currentUser = localStorage.getItem("nexora_user") || "";
+    let favorites = JSON.parse(localStorage.getItem("nexora_favs") || "[]");
+    let affinity = JSON.parse(localStorage.getItem("nexora_affinity") || "{}");
+    let historyLog = JSON.parse(localStorage.getItem("nexora_history") || "[]");
+    let isAdminAuthenticated = false;
+
+    if (!historyLog.length) {
+      historyLog = [
+        { version: "v0.1", date: new Date().toLocaleString(), note: "Initial Nexora Arcade launch" },
+        { version: "v0.2", date: new Date().toLocaleString(), note: "Added Firebase Email/Password Admin Lock" }
+      ];
+      localStorage.setItem("nexora_history", JSON.stringify(historyLog));
+    }
+
+    function nextVersion() {
+      const last = historyLog[0]?.version || "v0.2";
+      const m = last.match(/v(\d+)\.(\d+)/);
+      return m ? `v${m[1]}.${Number(m[2]) + 1}` : "v0.2";
+    }
+
+    function renderHistory() {
+      document.getElementById("versionBadge").textContent = historyLog[0]?.version || "v0.2";
+      document.getElementById("historyList").innerHTML = historyLog.map(h =>
+        `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-950/80 border border-white/10">
+          <div><span class="font-mono text-emerald-300 font-bold">${h.version}</span> &mdash; <span>${h.note}</span></div>
+          <span class="text-[10px] text-slate-400 shrink-0">${h.date}</span>
+        </div>`
+      ).join("");
+    }
+
+    function applyBranding(name) {
+      const clean = (name || "Nexora Arcade").trim();
+      document.title = `${clean} — AI Gaming Portal | Founded by Satyavrat`;
+      document.getElementById("brandTitle").textContent = clean;
+      document.getElementById("footerBrand").textContent = clean;
+      document.getElementById("brandLogoBox").textContent = clean.charAt(0).toUpperCase() || "N";
+    }
+
+    function syncAuthUI() {
+      const badge = document.getElementById("userBadge");
+      const btn = document.getElementById("authBtn");
+      badge.textContent = currentUser ? `Logged in: ${currentUser}` : "Guest Mode";
+      btn.textContent = currentUser ? "Logout" : "Login";
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById("categoryBar");
+      bar.innerHTML = CATEGORIES.map(cat =>
+        `<button type="button" data-cat="${cat}" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold border ${
+          cat === activeCategory ? "bg-amber-400 text-slate-950 border-amber-400" : "bg-slate-900 text-slate-300 border-white/10 hover:bg-white/10"
+        }">${cat}</button>`
+      ).join("");
+      bar.querySelectorAll(".cat-btn").forEach(b => b.onclick = () => {
+        activeCategory = b.dataset.cat;
+        renderCategories();
+        renderGames();
+      });
+    }
+
+    function cardHTML(g, compact = false) {
+      const isFav = favorites.includes(g.id);
+      const isPin = g.id === pinnedGameId;
+      return `
+        <article data-id="${g.id}" class="game-card group cursor-pointer rounded-2xl overflow-hidden bg-slate-900 border border-white/10 hover:border-amber-400/60 transition flex flex-col">
+          <div class="aspect-[16/10] bg-slate-950 overflow-hidden relative">
+            <img src="${g.thumb}" alt="${g.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition" />
+            <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/70 text-amber-300">${isPin ? "Pinned" : (isFav ? "Saved" : g.category)}</span>
+          </div>
+          <div class="p-2.5 flex-1 flex flex-col justify-between">
+            <h3 class="font-bold ${compact ? "text-xs" : "text-sm"} truncate">${g.title}</h3>
+            <p class="text-[10px] text-slate-400 mt-0.5">${g.plays.toLocaleString()} plays</p>
+          </div>
+        </article>`;
+    }
+
+    function renderAiPicks() {
+      const ranked = [...catalog].sort((a, b) =>
+        ((b.id === pinnedGameId ? 1e9 : 0) + (affinity[b.category] || 0) * 1000 + b.plays) -
+        ((a.id === pinnedGameId ? 1e9 : 0) + (affinity[a.category] || 0) * 1000 + a.plays)
+      );
+      const grid = document.getElementById("aiPicksGrid");
+      grid.innerHTML = ranked.slice(0, 6).map(g => cardHTML(g, true)).join("");
+      grid.querySelectorAll(".game-card").forEach(c => c.onclick = () => openGame(c.dataset.id));
+    }
+
+    function renderGames() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = catalog.filter(g =>
+        (activeCategory === "All" || g.category === activeCategory) &&
+        (!q || g.title.toLowerCase().includes(q) || g.category.toLowerCase().includes(q))
+      );
+      document.getElementById("catalogCount").textContent = `Showing ${filtered.length.toLocaleString()} of ${catalog.length.toLocaleString()} games`;
+      const grid = document.getElementById("gamesGrid");
+      grid.innerHTML = filtered.slice(0, 120).map(g => cardHTML(g)).join("");
+      grid.querySelectorAll(".game-card").forEach(c => c.onclick = () => openGame(c.dataset.id));
+    }
+
+    function buildLocalGameSrc(type) {
+      if (type === "tap") {
+        return `data:text/html;charset=utf-8,${encodeURIComponent(`<body style="margin:0;display:grid;place-items:center;height:100vh;background:#020617;color:#fff;font-family:sans-serif"><div style="text-align:center"><h2>Turbo Tap Arena</h2><p id="s" style="font-size:48px;color:#fbbf24">0</p><button onclick="document.getElementById('s').textContent=+document.getElementById('s').textContent+1" style="padding:16px 32px;font-size:20px;border-radius:14px;border:0;background:#fb7185;color:#020617;font-weight:800;cursor:pointer">TAP!</button></div></body>`)}`;
+      }
+      return `data:text/html;charset=utf-8,${encodeURIComponent(`<body style="margin:0;display:grid;place-items:center;height:100vh;background:#020617;color:#fff;font-family:sans-serif"><div style="text-align:center"><h2>Neon Reflex</h2><div id="area" style="position:relative;width:320px;height:220px;border:1px solid #334155;border-radius:14px;margin:12px auto"><button id="orb" style="position:absolute;width:44px;height:44px;border-radius:999px;border:0;background:#fbbf24;cursor:pointer"></button></div><div>Score: <span id="sc">0</span></div></div><script>let sc=0;const orb=document.getElementById('orb');function move(){orb.style.left=Math.random()*270+'px';orb.style.top=Math.random()*170+'px';}orb.onclick=()=>{sc++;document.getElementById('sc').textContent=sc;move();};move();setInterval(move,1100);<\/script></body>`)}`;
+    }
+
+    function openGame(id) {
+      const g = catalog.find(x => x.id === id);
+      if (!g) return;
+      activeGame = g;
+      affinity[g.category] = (affinity[g.category] || 0) + 1;
+      localStorage.setItem("nexora_affinity", JSON.stringify(affinity));
+      document.getElementById("playerTitle").textContent = g.title;
+      document.getElementById("playerMeta").textContent = `${g.category} &bull; ${currentUser ? "Synced Profile" : "Guest Mode"}`;
+      document.getElementById("favBtn").textContent = favorites.includes(g.id) ? "Saved" : "Save";
+      const iframe = document.getElementById("gameIframe");
+      iframe.src = g.embedUrl || (g.mode === "local" ? buildLocalGameSrc(g.type) : `data:text/html;charset=utf-8,${encodeURIComponent(`<body style="display:grid;place-items:center;height:100vh;margin:0;background:#090d16;color:#e2e8f0;font-family:sans-serif"><h3>${g.title}</h3></body>`)}`);
+      document.getElementById("playerModal").classList.remove("hidden");
+      renderAiPicks();
+    }
+
+    window.onLiveGamingConfig = function(cfg) {
+      if (!cfg) return;
+      if (cfg.siteName) { applyBranding(cfg.siteName); document.getElementById("adminSiteName").value = cfg.siteName; }
+      if (typeof cfg.pinnedGameId === "string") { pinnedGameId = cfg.pinnedGameId; localStorage.setItem("nexora_pinned", pinnedGameId); document.getElementById("adminPinGameId").value = pinnedGameId; }
+      if (Array.isArray(cfg.historyLog) && cfg.historyLog.length) { historyLog = cfg.historyLog; localStorage.setItem("nexora_history", JSON.stringify(historyLog)); renderHistory(); }
+      document.getElementById("syncStatus").textContent = "Feed Sync: Live (Firestore)";
+      renderAiPicks();
+      renderGames();
+    };
+
+    window.onAdminAuthChange = function(user) {
+      isAdminAuthenticated = Boolean(user);
+      const panel = document.getElementById("adminPanel");
+      const status = document.getElementById("adminAuthStatus");
+      if (isAdminAuthenticated) {
+        status.textContent = `Signed in as ${user.email}`;
+      } else {
+        panel.classList.add("hidden");
+      }
+    };
+
+    async function init() {
+      syncAuthUI();
+      renderHistory();
+      renderCategories();
+      catalog = buildCatalog();
+      if (FEED_URL) {
+        try {
+          const res = await fetch(FEED_URL);
+          const data = await res.json();
+          if (Array.isArray(data) && data.length) {
+            catalog = data.map((item, idx) => ({
+              id: item.id || `ext-${idx}`,
+              title: item.title || "Untitled Game",
+              category: item.category || "Arcade",
+              plays: Number(item.plays || 100),
+              thumb: item.thumb || item.image || "https://placehold.co/400x260/111827/fbbf24?text=Game",
+              embedUrl: item.url || item.embed_url || ""
+            }));
+          }
+        } catch (e) {}
+      }
+      renderAiPicks();
+      renderGames();
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderGames);
+    document.getElementById("shuffleAiBtn").addEventListener("click", () => { catalog.sort(() => Math.random() - 0.5); renderAiPicks(); });
+    document.getElementById("closePlayerBtn").addEventListener("click", () => { document.getElementById("gameIframe").src = ""; document.getElementById("playerModal").classList.add("hidden"); });
+    document.getElementById("favBtn").addEventListener("click", () => {
+      if (!activeGame) return;
+      favorites = favorites.includes(activeGame.id) ? favorites.filter(x => x !== activeGame.id) : [...favorites, activeGame.id];
+      localStorage.setItem("nexora_favs", JSON.stringify(favorites));
+      document.getElementById("favBtn").textContent = favorites.includes(activeGame.id) ? "Saved" : "Save";
+      renderGames();
+    });
+
+    const adminPanel = document.getElementById("adminPanel");
+    const adminLoginModal = document.getElementById("adminLoginModal");
+    const adminLoginError = document.getElementById("adminLoginError");
+
+    document.getElementById("adminToggleBtn").addEventListener("click", () => {
+      if (!isAdminAuthenticated) {
+        adminLoginError.classList.add("hidden");
+        adminLoginModal.classList.remove("hidden");
+        return;
+      }
+      adminPanel.classList.toggle("hidden");
+    });
+
+    document.getElementById("cancelAdminLoginBtn").addEventListener("click", () => adminLoginModal.classList.add("hidden"));
+    document.getElementById("closeAdminBtn").addEventListener("click", () => adminPanel.classList.add("hidden"));
+
+    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("adminEmailInput").value.trim();
+      const password = document.getElementById("adminPasswordInput").value;
+      adminLoginError.classList.add("hidden");
+      try {
+        if (!window.nexoraFirebase?.adminSignIn) throw new Error("Firebase Auth not ready");
+        await window.nexoraFirebase.adminSignIn(email, password);
+        adminLoginModal.classList.add("hidden");
+        adminPanel.classList.remove("hidden");
+      } catch (err) {
+        adminLoginError.textContent = err?.message || "Invalid admin credentials.";
+        adminLoginError.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("adminSignOutBtn").addEventListener("click", async () => {
+      if (window.nexoraFirebase?.adminSignOut) {
+        await window.nexoraFirebase.adminSignOut();
+      }
+      adminPanel.classList.add("hidden");
+    });
+
+    document.getElementById("saveAdminSettingsBtn").addEventListener("click", async () => {
+      if (!isAdminAuthenticated) {
+        adminLoginModal.classList.remove("hidden");
+        return;
+      }
+      const siteName = document.getElementById("adminSiteName").value.trim() || "Nexora Arcade";
+      const pinId = document.getElementById("adminPinGameId").value.trim();
+      applyBranding(siteName);
+      pinnedGameId = pinId;
+      localStorage.setItem("nexora_pinned", pinnedGameId);
+      historyLog.unshift({ version: nextVersion(), date: new Date().toLocaleString(), note: `Updated branding/pin (${siteName})` });
+      localStorage.setItem("nexora_history", JSON.stringify(historyLog));
+      renderHistory();
+      if (window.nexoraFirebase?.saveConfig) {
+        await window.nexoraFirebase.saveConfig({ siteName, pinnedGameId: pinId, historyLog });
+      }
+      renderAiPicks();
+      renderGames();
+    });
+
+    const authModal = document.getElementById("authModal");
+    document.getElementById("authBtn").addEventListener("click", () => {
+      if (currentUser) { currentUser = ""; localStorage.removeItem("nexora_user"); syncAuthUI(); }
+      else { authModal.classList.remove("hidden"); }
+    });
+    document.getElementById("cancelAuthBtn").addEventListener("click", () => authModal.classList.add("hidden"));
+    document.getElementById("authForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      currentUser = document.getElementById("playerNameInput").value.trim();
+      localStorage.setItem("nexora_user", currentUser);
+      authModal.classList.add("hidden");
+      syncAuthUI();
+    });
+
+    init();
+  </script>
+
+  <!-- Isolated Firebase Project Config for Nexora Arcade (do not mix with music portal) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "REPLACE_WITH_NEXORA_FIREBASE_API_KEY",
+      authDomain: "REPLACE_WITH_NEXORA_PROJECT.firebaseapp.com",
+      projectId: "nexora-arcade",
+      storageBucket: "nexora-arcade.firebasestorage.app",
+      messagingSenderId: "REPLACE_WITH_SENDER_ID",
+      appId: "REPLACE_WITH_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+    const cfgRef = doc(db, "settings", "gamingPortal");
+
+    onSnapshot(cfgRef, (snap) => {
+      if (snap.exists() && typeof window.onLiveGamingConfig === "function") {
+        window.onLiveGamingConfig(snap.data());
+      }
+    }, (err) => console.warn("Firestore config listener:", err));
+
+    onAuthStateChanged(auth, (user) => {
+      if (typeof window.onAdminAuthChange === "function") {
+        window.onAdminAuthChange(user);
+      }
+    });
+
+    window.nexoraFirebase = {
+      saveConfig: (data) => {
+        if (!auth.currentUser) return Promise.reject(new Error("Admin sign-in required"));
+        return setDoc(cfgRef, data, { merge: true });
+      },
+      adminSignIn: (email, password) => signInWithEmailAndPassword(auth, email, password),
+      adminSignOut: () => signOut(auth)
+    };
+  </script>
+</body>
+</html>
