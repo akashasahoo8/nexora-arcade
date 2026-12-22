@@ -5,27 +5,51 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nexora Arcade — AI Gaming Portal | Founded by Satyavrat</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at 15% 10%, rgba(245, 158, 11, 0.14), transparent 36%),
+                  radial-gradient(circle at 85% 12%, rgba(244, 63, 94, 0.12), transparent 38%),
+                  radial-gradient(circle at 50% 90%, rgba(34, 211, 238, 0.08), transparent 42%),
+                  #060811;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+    }
+    .neon-card {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.94), rgba(9, 13, 24, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .neon-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(251, 191, 36, 0.55);
+      box-shadow: 0 12px 28px -10px rgba(245, 158, 11, 0.22);
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+<body class="text-slate-100 min-h-screen flex flex-col">
   <!-- Header -->
-  <header class="sticky top-0 z-30 backdrop-blur bg-slate-950/85 border-b border-white/10">
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-slate-950/85 border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <div id="brandLogoBox" class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center font-black text-slate-950">N</div>
+        <div id="brandLogoBox" class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-rose-500 to-cyan-400 flex items-center justify-center font-black text-slate-950 shadow-lg shadow-amber-500/20">N</div>
         <div>
           <h1 id="brandTitle" class="font-extrabold tracking-tight text-lg leading-none">Nexora Arcade</h1>
-          <p class="text-[11px] text-slate-400">AI Auto-Catalog &bull; Guest &amp; Login Play</p>
+          <p class="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+            <span>AI Gaming Arena</span>
+            <span>&bull;</span>
+            <span id="activeUsersBadge" class="text-cyan-300 font-semibold">1 Online</span>
+          </p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 flex-1 max-w-md">
         <input id="searchInput" type="search" placeholder="Search 1,000+ games, genres, tags..."
-          class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm focus:outline-none focus:border-amber-400" />
+          class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-white/10 text-sm focus:outline-none focus:border-amber-400" />
       </div>
 
       <div class="flex items-center gap-2">
-        <button id="adminToggleBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20">
-          Admin <span id="versionBadge" class="ml-1 font-mono text-emerald-300">v0.2</span>
+        <button id="adminToggleBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/10">
+          Admin <span id="versionBadge" class="ml-1 font-mono text-emerald-300">v0.4</span>
         </button>
         <span id="userBadge" class="text-xs px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Guest Mode</span>
         <button id="authBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 hover:bg-amber-300">Login</button>
@@ -33,9 +57,32 @@
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto w-full px-4 py-6 space-y-8 flex-1">
+  <main class="max-w-7xl mx-auto w-full px-4 py-6 space-y-7 flex-1">
+    <!-- Hero Arena Banner -->
+    <section class="relative overflow-hidden rounded-3xl border border-amber-400/25 bg-gradient-to-r from-slate-900 via-indigo-950/70 to-rose-950/50 p-5 sm:p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+      <div class="space-y-2 max-w-2xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30">
+          <span>INSTANT PLAY</span>
+          <span>&bull;</span>
+          <span>NO DOWNLOAD</span>
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-black tracking-tight">Drop In. Play Instant. Climb The Grid.</h2>
+        <p class="text-xs sm:text-sm text-slate-300">Phone ya PC pe bina login ke turant khelo, ya login karke favorites save karo. AI Saathi se controls, tips aur game picks pao.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-3 shrink-0 w-full md:w-auto">
+        <div class="rounded-2xl bg-slate-950/75 border border-white/10 px-4 py-3">
+          <p class="text-[10px] uppercase tracking-wider text-slate-400">Active Players</p>
+          <p id="activeUsersStat" class="text-xl font-black text-cyan-300 font-mono">1</p>
+        </div>
+        <div class="rounded-2xl bg-slate-950/75 border border-white/10 px-4 py-3">
+          <p class="text-[10px] uppercase tracking-wider text-slate-400">Catalog Size</p>
+          <p id="catalogStat" class="text-xl font-black text-amber-300 font-mono">1,022+</p>
+        </div>
+      </div>
+    </section>
+
     <!-- Locked Admin Panel (Firebase Auth Required) -->
-    <section id="adminPanel" class="hidden rounded-2xl bg-slate-900/90 border border-amber-400/30 p-5 space-y-4">
+    <section id="adminPanel" class="hidden rounded-2xl bg-slate-900/95 border border-amber-400/35 p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="font-extrabold text-sm uppercase tracking-wider text-amber-300">Admin Portal (Locked by Firebase Auth)</h2>
@@ -57,10 +104,20 @@
         <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Update History</h3>
         <div id="historyList" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
       </div>
+      <div class="pt-3 border-t border-white/10 space-y-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">Adsterra Ad Slots (Live Sync)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <input id="adminNativeAdUrl" type="url" placeholder="Native Banner Script URL (https://...)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs" />
+          <input id="adminSocialBarUrl" type="url" placeholder="Social Bar Script URL (https://...)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs" />
+          <input id="adminBanner300Key" type="text" placeholder="300x250 Banner Key" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs" />
+          <input id="adminBanner300Src" type="url" placeholder="300x250 Banner Script URL" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs" />
+        </div>
+        <button id="saveAdsBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 hover:bg-amber-300">Save Ad Slots Live</button>
+      </div>
     </section>
 
     <!-- AI Picks Strip -->
-    <section class="rounded-2xl bg-gradient-to-r from-indigo-950/80 via-slate-900 to-amber-950/50 border border-white/10 p-5">
+    <section class="rounded-2xl bg-slate-900/75 border border-white/10 p-5">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
           <span class="text-[11px] uppercase tracking-widest text-amber-400 font-bold">AI Engine</span>
@@ -75,7 +132,7 @@
     <div id="categoryBar" class="flex flex-wrap gap-2"></div>
 
     <!-- Catalog Stats -->
-    <div class="flex items-center justify-between text-xs text-slate-400">
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
       <span id="catalogCount">Loading catalog...</span>
       <span id="syncStatus">Feed Sync: Auto (Starter + Feed Hook)</span>
     </div>
@@ -83,6 +140,35 @@
     <!-- Games Grid -->
     <section id="gamesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></section>
   </main>
+
+  <!-- Floating AI Saathi Button -->
+  <button id="aiSaathiBtn" type="button"
+    class="fixed bottom-5 right-5 z-40 px-4 py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-amber-400 text-slate-950 font-extrabold text-xs shadow-2xl shadow-cyan-500/25 hover:scale-105 transition">
+    AI Saathi
+  </button>
+
+  <!-- AI Saathi Drawer Modal -->
+  <div id="aiSaathiModal" class="fixed inset-0 z-50 hidden bg-black/75 p-4 flex items-end sm:items-center justify-end">
+    <div class="w-full max-w-md bg-slate-900 border border-cyan-400/35 rounded-2xl overflow-hidden flex flex-col max-h-[82vh] shadow-2xl">
+      <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between bg-slate-950/70">
+        <div>
+          <h3 class="font-extrabold text-sm text-cyan-300">AI Saathi — Gaming Helper</h3>
+          <p class="text-[11px] text-slate-400">Controls, game picks, aur setup help</p>
+        </div>
+        <button id="closeAiSaathiBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs bg-white/10 hover:bg-white/20">Close</button>
+      </div>
+      <div id="aiChatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
+        <div class="p-3 rounded-xl bg-slate-800/80 border border-white/10 text-slate-200">
+          Namaste Satyavrat! Main <strong>AI Saathi</strong> hoon. Kisi bhi game ka naam, genre (Action, Racing, Puzzle), ya controls poochho — main turant suggest karunga.
+        </div>
+      </div>
+      <form id="aiChatForm" class="p-3 border-t border-white/10 flex gap-2 bg-slate-950/70">
+        <input id="aiChatInput" type="text" required placeholder="Ask for a game or tip..."
+          class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs focus:outline-none focus:border-cyan-400" />
+        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-400 text-slate-950">Send</button>
+      </form>
+    </div>
+  </div>
 
   <!-- Game Player Modal -->
   <div id="playerModal" class="fixed inset-0 z-50 hidden bg-black/90 p-3 sm:p-6 flex items-center justify-center">
@@ -93,7 +179,7 @@
           <p id="playerMeta" class="text-[11px] text-slate-400">Guest Play Enabled</p>
         </div>
         <div class="flex items-center gap-2">
-          <button id="favBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs bg-white/10 hover:bg-white/20">&#9734; Save</button>
+          <button id="favBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs bg-white/10 hover:bg-white/20">Save</button>
           <button id="closePlayerBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs bg-rose-500/20 text-rose-300 hover:bg-rose-500/30">Close</button>
         </div>
       </div>
@@ -131,16 +217,68 @@
     </form>
   </div>
 
+    <!-- Sponsored Ad Slots (Non-Intrusive, Safe for Guest & Login Play) -->
+    <section id="adSlotsSection" class="rounded-2xl bg-slate-900/75 border border-white/10 p-4 sm:p-5 space-y-4">
+      <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400">
+        <span>Sponsored</span>
+        <span id="adStatusLabel">Ready for Adsterra Slots</span>
+      </div>
+      <div id="nativeAdMount" class="w-full min-h-[56px] rounded-xl bg-slate-950/70 border border-white/5 p-2 flex items-center justify-center text-xs text-slate-500">
+        Native Banner Slot (Configure in Admin)
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <div id="banner300Mount" class="w-[300px] h-[250px] rounded-xl bg-slate-950/70 border border-white/5 overflow-hidden flex items-center justify-center text-xs text-slate-500">
+          300x250 Banner Slot
+        </div>
+        <div id="socialBarMount" class="min-w-[260px] rounded-xl bg-slate-950/70 border border-white/5 px-4 py-3 text-[11px] text-slate-400 text-center">
+          Social Bar Slot (Active when configured)
+        </div>
+      </div>
+    </section>
+
   <footer class="border-t border-white/10 py-5 text-center text-xs text-slate-400">
     <span id="footerBrand">Nexora Arcade</span> &bull; Founded by <span class="text-white font-semibold">Satyavrat</span> &bull; Works on Mobile &amp; PC
+    <div class="mt-2 flex flex-wrap items-center justify-center gap-3 text-[11px]">
+      <button type="button" onclick="openInfoModal('about')" class="hover:text-amber-300">About Us</button>
+      <span>&bull;</span>
+      <button type="button" onclick="openInfoModal('privacy')" class="hover:text-amber-300">Privacy Policy</button>
+      <span>&bull;</span>
+      <button type="button" onclick="openInfoModal('terms')" class="hover:text-amber-300">Terms</button>
+      <span>&bull;</span>
+      <button type="button" onclick="openInfoModal('contact')" class="hover:text-amber-300">Contact</button>
+    </div>
   </footer>
 
   <script>
     const FEED_URL = "";
     const CATEGORIES = ["All", "Action", "Arcade", "Racing", "Puzzle", "Sports", "Multiplayer"];
+    const THEME_COLORS = {
+      Action: ["#f43f5e", "#fb7185"],
+      Arcade: ["#f59e0b", "#fbbf24"],
+      Racing: ["#22d3ee", "#3b82f6"],
+      Puzzle: ["#a855f7", "#ec4899"],
+      Sports: ["#10b981", "#84cc16"],
+      Multiplayer: ["#6366f1", "#06b6d4"]
+    };
+
+    function makeThumbDataUrl(title, category, idNum) {
+      const [c1, c2] = THEME_COLORS[category] || ["#f59e0b", "#f43f5e"];
+      const safeTitle = String(title).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1120"/><stop offset="55%" stop-color="#111827"/><stop offset="100%" stop-color="${c1}" stop-opacity="0.35"/></linearGradient></defs>
+        <rect width="480" height="300" fill="url(#g)"/>
+        <circle cx="410" cy="60" r="90" fill="${c2}" fill-opacity="0.16"/>
+        <rect x="24" y="24" width="110" height="30" rx="15" fill="${c1}" fill-opacity="0.22" stroke="${c1}" stroke-opacity="0.6"/>
+        <text x="79" y="44" fill="#fff" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="middle">${category}</text>
+        <text x="24" y="172" fill="#fff" font-family="Arial,sans-serif" font-size="30" font-weight="900">${safeTitle}</text>
+        <text x="24" y="210" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="15">PLAY NOW &bull; #${idNum}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
     const STARTER_GAMES = [
-      { id: "demo-pong", title: "Neon Reflex", category: "Arcade", plays: 940, thumb: "https://placehold.co/400x260/0f172a/fbbf24?text=Neon+Reflex", mode: "local", type: "reflex" },
-      { id: "demo-click", title: "Turbo Tap Arena", category: "Action", plays: 820, thumb: "https://placehold.co/400x260/0f172a/fb7185?text=Turbo+Tap", mode: "local", type: "tap" }
+      { id: "demo-pong", title: "Neon Reflex", category: "Arcade", plays: 940, thumb: makeThumbDataUrl("Neon Reflex", "Arcade", "01"), mode: "local", type: "reflex" },
+      { id: "demo-click", title: "Turbo Tap Arena", category: "Action", plays: 820, thumb: makeThumbDataUrl("Turbo Tap", "Action", "02"), mode: "local", type: "tap" }
     ];
 
     function buildCatalog() {
@@ -148,12 +286,13 @@
       const cats = CATEGORIES.slice(1);
       for (let i = 1; i <= 1020; i++) {
         const cat = cats[i % cats.length];
+        const title = `${cat} Quest #${i}`;
         list.push({
           id: `feed-${i}`,
-          title: `${cat} Quest #${i}`,
+          title,
           category: cat,
           plays: Math.floor(Math.random() * 5000) + 50,
-          thumb: `https://placehold.co/400x260/111827/38bdf8?text=${encodeURIComponent(cat + " #" + i)}`,
+          thumb: makeThumbDataUrl(`${cat} #${i}`, cat, i),
           embedUrl: "",
           mode: "placeholder"
         });
@@ -174,19 +313,21 @@
     if (!historyLog.length) {
       historyLog = [
         { version: "v0.1", date: new Date().toLocaleString(), note: "Initial Nexora Arcade launch" },
-        { version: "v0.2", date: new Date().toLocaleString(), note: "Added Firebase Email/Password Admin Lock" }
+        { version: "v0.2", date: new Date().toLocaleString(), note: "Added Firebase Email/Password Admin Lock" },
+        { version: "v0.3", date: new Date().toLocaleString(), note: "Added SVG game thumbnails, gaming theme, AI Saathi & active users counter" },
+        { version: "v0.4", date: new Date().toLocaleString(), note: "Added Adsterra ad slots hook + policy links & admin ad-code editor" }
       ];
       localStorage.setItem("nexora_history", JSON.stringify(historyLog));
     }
 
     function nextVersion() {
-      const last = historyLog[0]?.version || "v0.2";
+      const last = historyLog[0]?.version || "v0.3";
       const m = last.match(/v(\d+)\.(\d+)/);
-      return m ? `v${m[1]}.${Number(m[2]) + 1}` : "v0.2";
+      return m ? `v${m[1]}.${Number(m[2]) + 1}` : "v0.3";
     }
 
     function renderHistory() {
-      document.getElementById("versionBadge").textContent = historyLog[0]?.version || "v0.2";
+      document.getElementById("versionBadge").textContent = historyLog[0]?.version || "v0.3";
       document.getElementById("historyList").innerHTML = historyLog.map(h =>
         `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-950/80 border border-white/10">
           <div><span class="font-mono text-emerald-300 font-bold">${h.version}</span> &mdash; <span>${h.note}</span></div>
@@ -228,10 +369,10 @@
       const isFav = favorites.includes(g.id);
       const isPin = g.id === pinnedGameId;
       return `
-        <article data-id="${g.id}" class="game-card group cursor-pointer rounded-2xl overflow-hidden bg-slate-900 border border-white/10 hover:border-amber-400/60 transition flex flex-col">
+        <article data-id="${g.id}" class="game-card neon-card group cursor-pointer rounded-2xl overflow-hidden flex flex-col">
           <div class="aspect-[16/10] bg-slate-950 overflow-hidden relative">
             <img src="${g.thumb}" alt="${g.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition" />
-            <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/70 text-amber-300">${isPin ? "Pinned" : (isFav ? "Saved" : g.category)}</span>
+            <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/75 text-amber-300 border border-white/10">${isPin ? "Pinned" : (isFav ? "Saved" : g.category)}</span>
           </div>
           <div class="p-2.5 flex-1 flex flex-col justify-between">
             <h3 class="font-bold ${compact ? "text-xs" : "text-sm"} truncate">${g.title}</h3>
@@ -257,6 +398,7 @@
         (!q || g.title.toLowerCase().includes(q) || g.category.toLowerCase().includes(q))
       );
       document.getElementById("catalogCount").textContent = `Showing ${filtered.length.toLocaleString()} of ${catalog.length.toLocaleString()} games`;
+      document.getElementById("catalogStat").textContent = catalog.length.toLocaleString();
       const grid = document.getElementById("gamesGrid");
       grid.innerHTML = filtered.slice(0, 120).map(g => cardHTML(g)).join("");
       grid.querySelectorAll(".game-card").forEach(c => c.onclick = () => openGame(c.dataset.id));
@@ -264,7 +406,88 @@
 
     function buildLocalGameSrc(type) {
       if (type === "tap") {
-        return `data:text/html;charset=utf-8,${encodeURIComponent(`<body style="margin:0;display:grid;place-items:center;height:100vh;background:#020617;color:#fff;font-family:sans-serif"><div style="text-align:center"><h2>Turbo Tap Arena</h2><p id="s" style="font-size:48px;color:#fbbf24">0</p><button onclick="document.getElementById('s').textContent=+document.getElementById('s').textContent+1" style="padding:16px 32px;font-size:20px;border-radius:14px;border:0;background:#fb7185;color:#020617;font-weight:800;cursor:pointer">TAP!</button></div></body>`)}`;
+        return `data:text/html;charset=utf-8,${encodeURIComponent(`<body style="margin:0;display:grid;place-items:center;height:100vh;background:#020617;color:#fff;font-family:sans-serif"><div style="text-align:center"><h2>Turbo Tap Arena</h2><p id="s" style="font-size:48px;color:#fbbf24">0</p><button onclick="document.getElementById('s').textContent=+document.getElementById('s').textContent+1" style="padding:16px 32px;font-size:20px;border-radius:14px;border:0;background:#fb7185;color:#020617;font-weight:800;cursor:pointer">TAP!</button></div>
+  <!-- Info Modal (About, Privacy, Terms, Contact) -->
+  <div id="infoModal" class="fixed inset-0 z-50 hidden bg-black/80 p-4 flex items-center justify-center">
+    <div class="w-full max-w-lg bg-slate-900 border border-white/15 rounded-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="infoModalTitle" class="font-bold text-base text-amber-300">Info</h3>
+        <button type="button" onclick="closeInfoModal()" class="px-2.5 py-1 rounded-lg text-xs bg-white/10">Close</button>
+      </div>
+      <div id="infoModalBody" class="text-xs text-slate-300 space-y-2 leading-relaxed"></div>
+    </div>
+  </div>
+  <script>
+    const INFO_PAGES = {
+      about: { title: "About Nexora Arcade", body: "<p><strong>Nexora Arcade</strong> is an AI-assisted HTML5 gaming portal founded by <strong>Satyavrat</strong>.</p><p>Play instant games on mobile or PC in Guest Mode or with optional login.</p>" },
+      privacy: { title: "Privacy Policy", body: "<p>Visitors can play games without creating an account. Ad networks (such as Adsterra or AdSense) may use cookies to serve relevant ads.</p>" },
+      terms: { title: "Terms of Use", body: "<p>All embedded partner games remain the property of their respective creators. Do not bypass ad-block/policy notices.</p>" },
+      contact: { title: "Contact Us", body: "<p>Founder: <strong>Satyavrat</strong></p><p>For partnerships or ad inquiries, update your contact email in the site settings.</p>" }
+    };
+    function openInfoModal(key) {
+      const item = INFO_PAGES[key];
+      if (!item) return;
+      document.getElementById("infoModalTitle").textContent = item.title;
+      document.getElementById("infoModalBody").innerHTML = item.body;
+      document.getElementById("infoModal").classList.remove("hidden");
+    }
+    function closeInfoModal() {
+      document.getElementById("infoModal").classList.add("hidden");
+    }
+    function applyAdConfig(ads) {
+      if (!ads) return;
+      const status = document.getElementById("adStatusLabel");
+      const nativeMount = document.getElementById("nativeAdMount");
+      const bannerMount = document.getElementById("banner300Mount");
+      const socialMount = document.getElementById("socialBarMount");
+      if (ads.nativeUrl && nativeMount) {
+        nativeMount.innerHTML = "";
+        const s = document.createElement("script");
+        s.async = true; s.dataset.cfasync = "false"; s.src = ads.nativeUrl;
+        nativeMount.appendChild(s);
+      }
+      if (ads.banner300Key && ads.banner300Src && bannerMount) {
+        bannerMount.innerHTML = "";
+        const cfg = document.createElement("script");
+        cfg.textContent = `atOptions = { key: "${ads.banner300Key}", format: "iframe", height: 250, width: 300, params: {} };`;
+        const s = document.createElement("script");
+        s.dataset.cfasync = "false"; s.src = ads.banner300Src;
+        bannerMount.appendChild(cfg);
+        bannerMount.appendChild(s);
+      }
+      if (ads.socialBarUrl && socialMount) {
+        socialMount.innerHTML = "";
+        const s = document.createElement("script");
+        s.dataset.cfasync = "false"; s.src = ads.socialBarUrl;
+        socialMount.appendChild(s);
+      }
+      if (status) status.textContent = "Adsterra Slots Active";
+      if (document.getElementById("adminNativeAdUrl")) document.getElementById("adminNativeAdUrl").value = ads.nativeUrl || "";
+      if (document.getElementById("adminSocialBarUrl")) document.getElementById("adminSocialBarUrl").value = ads.socialBarUrl || "";
+      if (document.getElementById("adminBanner300Key")) document.getElementById("adminBanner300Key").value = ads.banner300Key || "";
+      if (document.getElementById("adminBanner300Src")) document.getElementById("adminBanner300Src").value = ads.banner300Src || "";
+    }
+    const prevLiveCfg = window.onLiveGamingConfig;
+    window.onLiveGamingConfig = function(cfg) {
+      if (prevLiveCfg) prevLiveCfg(cfg);
+      if (cfg && cfg.ads) applyAdConfig(cfg.ads);
+    };
+    document.getElementById("saveAdsBtn")?.addEventListener("click", async () => {
+      if (!isAdminAuthenticated) { adminLoginModal.classList.remove("hidden"); return; }
+      const ads = {
+        nativeUrl: document.getElementById("adminNativeAdUrl").value.trim(),
+        socialBarUrl: document.getElementById("adminSocialBarUrl").value.trim(),
+        banner300Key: document.getElementById("adminBanner300Key").value.trim(),
+        banner300Src: document.getElementById("adminBanner300Src").value.trim()
+      };
+      applyAdConfig(ads);
+      if (window.nexoraFirebase?.saveConfig) {
+        await window.nexoraFirebase.saveConfig({ ads });
+      }
+    });
+  </script>
+
+</body>`)}`;
       }
       return `data:text/html;charset=utf-8,${encodeURIComponent(`<body style="margin:0;display:grid;place-items:center;height:100vh;background:#020617;color:#fff;font-family:sans-serif"><div style="text-align:center"><h2>Neon Reflex</h2><div id="area" style="position:relative;width:320px;height:220px;border:1px solid #334155;border-radius:14px;margin:12px auto"><button id="orb" style="position:absolute;width:44px;height:44px;border-radius:999px;border:0;background:#fbbf24;cursor:pointer"></button></div><div>Score: <span id="sc">0</span></div></div><script>let sc=0;const orb=document.getElementById('orb');function move(){orb.style.left=Math.random()*270+'px';orb.style.top=Math.random()*170+'px';}orb.onclick=()=>{sc++;document.getElementById('sc').textContent=sc;move();};move();setInterval(move,1100);<\/script></body>`)}`;
     }
@@ -294,6 +517,12 @@
       renderGames();
     };
 
+    window.onActiveUsersUpdate = function(count) {
+      const safe = Math.max(1, Number(count) || 1);
+      document.getElementById("activeUsersBadge").textContent = `${safe} Online`;
+      document.getElementById("activeUsersStat").textContent = safe.toLocaleString();
+    };
+
     window.onAdminAuthChange = function(user) {
       isAdminAuthenticated = Boolean(user);
       const panel = document.getElementById("adminPanel");
@@ -320,7 +549,7 @@
               title: item.title || "Untitled Game",
               category: item.category || "Arcade",
               plays: Number(item.plays || 100),
-              thumb: item.thumb || item.image || "https://placehold.co/400x260/111827/fbbf24?text=Game",
+              thumb: item.thumb || item.image || makeThumbDataUrl(item.title || "Game", item.category || "Arcade", idx + 1),
               embedUrl: item.url || item.embed_url || ""
             }));
           }
@@ -329,6 +558,27 @@
       renderAiPicks();
       renderGames();
     }
+
+    // AI Saathi Assistant
+    const aiModal = document.getElementById("aiSaathiModal");
+    document.getElementById("aiSaathiBtn").addEventListener("click", () => aiModal.classList.remove("hidden"));
+    document.getElementById("closeAiSaathiBtn").addEventListener("click", () => aiModal.classList.add("hidden"));
+    document.getElementById("aiChatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("aiChatInput");
+      const box = document.getElementById("aiChatMessages");
+      const q = inp.value.trim();
+      if (!q) return;
+      box.innerHTML += `<div class="p-2.5 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-100 ml-8">${q}</div>`;
+      const ql = q.toLowerCase();
+      let reply = "Try <strong>Neon Reflex</strong> ya <strong>Turbo Tap Arena</strong> for instant guest play. Category filter se Action, Racing, ya Puzzle explore karo.";
+      if (ql.includes("racing")) reply = "Racing lovers ke liye <strong>Racing Quest</strong> filter try karo — WASD / Arrow keys ya touch se best chalte hain.";
+      else if (ql.includes("puzzle")) reply = "Brain break ke liye <strong>Puzzle Quest</strong> filter open karo aur koi bhi card tap karke turant khelo.";
+      else if (ql.includes("login") || ql.includes("guest")) reply = "Bina login ke <strong>Guest Mode</strong> mein saare games chalte hain. Login sirf favorites sync ke liye optional hai.";
+      box.innerHTML += `<div class="p-3 rounded-xl bg-slate-800/90 border border-white/10 text-slate-200 mr-6">${reply}</div>`;
+      inp.value = "";
+      box.scrollTop = box.scrollHeight;
+    });
 
     document.getElementById("searchInput").addEventListener("input", renderGames);
     document.getElementById("shuffleAiBtn").addEventListener("click", () => { catalog.sort(() => Math.random() - 0.5); renderAiPicks(); });
@@ -417,19 +667,20 @@
     init();
   </script>
 
-  <!-- Isolated Firebase Project Config for Nexora Arcade (do not mix with music portal) -->
+  <!-- Isolated Firebase Project Config for Nexora Arcade (nexora-arcade-a9f1d) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
     const firebaseConfig = {
-      apiKey: "REPLACE_WITH_NEXORA_FIREBASE_API_KEY",
-      authDomain: "REPLACE_WITH_NEXORA_PROJECT.firebaseapp.com",
-      projectId: "nexora-arcade",
-      storageBucket: "nexora-arcade.firebasestorage.app",
-      messagingSenderId: "REPLACE_WITH_SENDER_ID",
-      appId: "REPLACE_WITH_APP_ID"
+      apiKey: "AIzaSyD1DAZvdIXpqzWw1VLC5eJDKg67D03djnc",
+      authDomain: "nexora-arcade-a9f1d.firebaseapp.com",
+      projectId: "nexora-arcade-a9f1d",
+      storageBucket: "nexora-arcade-a9f1d.firebasestorage.app",
+      messagingSenderId: "159956707647",
+      appId: "1:159956707647:web:b1c2c61499a96636bbc50a",
+      measurementId: "G-C3BJ0KME40"
     };
 
     const app = initializeApp(firebaseConfig);
@@ -442,6 +693,28 @@
         window.onLiveGamingConfig(snap.data());
       }
     }, (err) => console.warn("Firestore config listener:", err));
+
+    // Presence heartbeat for active users (requires Firestore rules allowing presence read/write)
+    const visitorId = sessionStorage.getItem("nexora_vid") || ("v_" + Math.random().toString(36).slice(2, 10));
+    sessionStorage.setItem("nexora_vid", visitorId);
+    const presenceRef = doc(db, "presence", visitorId);
+
+    const beat = () => setDoc(presenceRef, { lastSeen: Date.now() }, { merge: true }).catch(() => {});
+    beat();
+    setInterval(beat, 30000);
+
+    onSnapshot(collection(db, "presence"), (snap) => {
+      const cutoff = Date.now() - 90000;
+      let active = 0;
+      snap.forEach((d) => {
+        if ((d.data()?.lastSeen || 0) >= cutoff) active += 1;
+      });
+      if (typeof window.onActiveUsersUpdate === "function") {
+        window.onActiveUsersUpdate(active || 1);
+      }
+    }, () => {
+      if (typeof window.onActiveUsersUpdate === "function") window.onActiveUsersUpdate(1);
+    });
 
     onAuthStateChanged(auth, (user) => {
       if (typeof window.onAdminAuthChange === "function") {
