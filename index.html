@@ -26,7 +26,6 @@
   </style>
 </head>
 <body class="text-slate-100 min-h-screen flex flex-col">
-  <!-- Header -->
   <header class="sticky top-0 z-30 backdrop-blur-xl bg-slate-950/85 border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
@@ -58,7 +57,6 @@
   </header>
 
   <main class="max-w-7xl mx-auto w-full px-4 py-6 space-y-7 flex-1">
-    <!-- Hero Arena Banner -->
     <section class="relative overflow-hidden rounded-3xl border border-amber-400/25 bg-gradient-to-r from-slate-900 via-indigo-950/70 to-rose-950/50 p-5 sm:p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
       <div class="space-y-2 max-w-2xl">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30">
@@ -81,7 +79,6 @@
       </div>
     </section>
 
-    <!-- Locked Admin Panel (Firebase Auth Required) -->
     <section id="adminPanel" class="hidden rounded-2xl bg-slate-900/95 border border-amber-400/35 p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -117,7 +114,6 @@
       </div>
     </section>
 
-    <!-- AI Picks Strip -->
     <section class="rounded-2xl bg-slate-900/75 border border-white/10 p-5">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
@@ -129,19 +125,15 @@
       <div id="aiPicksGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3"></div>
     </section>
 
-    <!-- Category Filters -->
     <div id="categoryBar" class="flex flex-wrap gap-2"></div>
 
-    <!-- Catalog Stats -->
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
       <span id="catalogCount">Loading catalog...</span>
       <span id="syncStatus">Feed Sync: Auto (Starter + Feed Hook)</span>
     </div>
 
-    <!-- Games Grid -->
     <section id="gamesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></section>
 
-    <!-- Sponsored Ad Slots -->
     <section id="adSlotsSection" class="rounded-2xl bg-slate-900/75 border border-white/10 p-4 sm:p-5 space-y-4">
       <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400">
         <span>Sponsored</span>
@@ -161,13 +153,11 @@
     </section>
   </main>
 
-  <!-- Floating AI Saathi Button -->
   <button id="aiSaathiBtn" type="button"
     class="fixed bottom-5 right-5 z-40 px-4 py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-amber-400 text-slate-950 font-extrabold text-xs shadow-2xl shadow-cyan-500/25 hover:scale-105 transition">
     AI Saathi
   </button>
 
-  <!-- AI Saathi Drawer Modal -->
   <div id="aiSaathiModal" class="fixed inset-0 z-50 hidden bg-black/75 p-4 flex items-end sm:items-center justify-end">
     <div class="w-full max-w-md bg-slate-900 border border-cyan-400/35 rounded-2xl overflow-hidden flex flex-col max-h-[82vh] shadow-2xl">
       <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between bg-slate-950/70">
@@ -190,7 +180,6 @@
     </div>
   </div>
 
-  <!-- Game Player Modal -->
   <div id="playerModal" class="fixed inset-0 z-50 hidden bg-black/90 p-3 sm:p-6 flex items-center justify-center">
     <div class="w-full max-w-5xl bg-slate-900 border border-white/15 rounded-2xl overflow-hidden flex flex-col max-h-[92vh]">
       <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2">
@@ -209,7 +198,6 @@
     </div>
   </div>
 
-  <!-- Firebase Admin Login Modal -->
   <div id="adminLoginModal" class="fixed inset-0 z-50 hidden bg-black/85 p-4 flex items-center justify-center">
     <form id="adminLoginForm" class="w-full max-w-sm bg-slate-900 border border-amber-400/30 rounded-2xl p-5 space-y-3">
       <h3 class="font-bold text-base text-amber-300">Admin Login (Firebase)</h3>
@@ -224,7 +212,6 @@
     </form>
   </div>
 
-  <!-- Optional Player Login Modal -->
   <div id="authModal" class="fixed inset-0 z-50 hidden bg-black/80 p-4 flex items-center justify-center">
     <form id="authForm" class="w-full max-w-sm bg-slate-900 border border-white/15 rounded-2xl p-5 space-y-3">
       <h3 class="font-bold text-base">Player Login (Optional)</h3>
@@ -237,7 +224,6 @@
     </form>
   </div>
 
-  <!-- Info Modal (About, Privacy, Terms, Contact) -->
   <div id="infoModal" class="fixed inset-0 z-50 hidden bg-black/80 p-4 flex items-center justify-center">
     <div class="w-full max-w-lg bg-slate-900 border border-white/15 rounded-2xl p-5 space-y-3">
       <div class="flex items-center justify-between">
@@ -339,7 +325,7 @@
         { version: "v0.1", date: new Date().toLocaleString(), note: "Initial Nexora Arcade launch" },
         { version: "v0.2", date: new Date().toLocaleString(), note: "Added Firebase Email/Password Admin Lock" },
         { version: "v0.3", date: new Date().toLocaleString(), note: "Added SVG game thumbnails, gaming theme, AI Saathi & active users counter" },
-        { version: "v0.4", date: new Date().toLocaleString(), note: "Fixed script leak, added Adsterra ad slots hook & policy modals" }
+        { version: "v0.4", date: new Date().toLocaleString(), note: "Clean build, Adsterra ad slots hook & policy modals" }
       ];
       localStorage.setItem("nexora_history", JSON.stringify(historyLog));
     }
@@ -579,7 +565,6 @@
       renderGames();
     }
 
-    // Info Modals
     document.querySelectorAll(".info-link").forEach(btn => {
       btn.addEventListener("click", () => {
         const item = INFO_PAGES[btn.dataset.info];
@@ -593,7 +578,6 @@
       document.getElementById("infoModal").classList.add("hidden");
     });
 
-    // AI Saathi Assistant
     const aiModal = document.getElementById("aiSaathiModal");
     document.getElementById("aiSaathiBtn").addEventListener("click", () => aiModal.classList.remove("hidden"));
     document.getElementById("closeAiSaathiBtn").addEventListener("click", () => aiModal.classList.add("hidden"));
@@ -628,7 +612,6 @@
       renderGames();
     });
 
-    // Admin Controls
     const adminPanel = document.getElementById("adminPanel");
     const adminLoginModal = document.getElementById("adminLoginModal");
     const adminLoginError = document.getElementById("adminLoginError");
@@ -696,7 +679,6 @@
       }
     });
 
-    // Optional Player Login
     const authModal = document.getElementById("authModal");
     document.getElementById("authBtn").addEventListener("click", () => {
       if (currentUser) { currentUser = ""; localStorage.removeItem("nexora_user"); syncAuthUI(); }
@@ -714,7 +696,6 @@
     init();
   </script>
 
-  <!-- Isolated Firebase Project Config for Nexora Arcade (nexora-arcade-a9f1d) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
