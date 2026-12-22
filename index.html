@@ -48,7 +48,7 @@
 
       <div class="flex items-center gap-2">
         <button id="adminToggleBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/10">
-          Admin <span id="versionBadge" class="ml-1 font-mono text-emerald-300">v0.4</span>
+          Admin <span id="versionBadge" class="ml-1 font-mono text-emerald-300">v0.5</span>
         </button>
         <span id="userBadge" class="text-xs px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Guest Mode</span>
         <button id="authBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 hover:bg-amber-300">Login</button>
@@ -287,13 +287,25 @@
       return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
 
+
+    const FEATURED_GAMES = [
+      { id: "classic-ludo", title: "Ludo Royale", category: "Multiplayer", plays: 9820, mode: "local", type: "ludo" },
+      { id: "classic-chess", title: "Chess Blitz", category: "Puzzle", plays: 8740, mode: "local", type: "chess" },
+      { id: "classic-cricket", title: "Super Over Cricket", category: "Sports", plays: 9150, mode: "local", type: "cricket" },
+      { id: "classic-balloon", title: "Balloon Shooter", category: "Arcade", plays: 7610, mode: "local", type: "balloon" },
+      { id: "classic-cycle", title: "Cycle Riding Rush", category: "Racing", plays: 6890, mode: "local", type: "cycle" },
+      { id: "classic-bike", title: "Bike Riding Turbo", category: "Racing", plays: 8420, mode: "local", type: "bike" },
+      { id: "classic-hill", title: "Hill Climbing Pro", category: "Racing", plays: 9540, mode: "local", type: "hill" },
+      { id: "classic-temple", title: "Temple Run Dash", category: "Action", plays: 9980, mode: "local", type: "temple" }
+    ];
+
     const STARTER_GAMES = [
       { id: "demo-pong", title: "Neon Reflex", category: "Arcade", plays: 940, thumb: makeThumbDataUrl("Neon Reflex", "Arcade", "01"), mode: "local", type: "reflex" },
       { id: "demo-click", title: "Turbo Tap Arena", category: "Action", plays: 820, thumb: makeThumbDataUrl("Turbo Tap", "Action", "02"), mode: "local", type: "tap" }
     ];
 
     function buildCatalog() {
-      const list = [...STARTER_GAMES];
+      const list = [...FEATURED_GAMES, ...STARTER_GAMES];
       const cats = CATEGORIES.slice(1);
       for (let i = 1; i <= 1020; i++) {
         const cat = cats[i % cats.length];
@@ -325,7 +337,8 @@
         { version: "v0.1", date: new Date().toLocaleString(), note: "Initial Nexora Arcade launch" },
         { version: "v0.2", date: new Date().toLocaleString(), note: "Added Firebase Email/Password Admin Lock" },
         { version: "v0.3", date: new Date().toLocaleString(), note: "Added SVG game thumbnails, gaming theme, AI Saathi & active users counter" },
-        { version: "v0.4", date: new Date().toLocaleString(), note: "Clean build, Adsterra ad slots hook & policy modals" }
+        { version: "v0.4", date: new Date().toLocaleString(), note: "Clean build, Adsterra ad slots hook & policy modals" },
+        { version: "v0.5", date: new Date().toLocaleString(), note: "Added 8 classic & arcade games (Ludo, Chess, Cricket, Balloon Shooter, Cycle Riding, Bike Riding, Hill Climbing, Temple Run) + all-genre playable mini-games in one single index.html" }
       ];
       localStorage.setItem("nexora_history", JSON.stringify(historyLog));
     }
@@ -417,26 +430,93 @@
     }
 
     function buildLocalGameSrc(type) {
-      if (type === "tap") {
+      const wrap = (title, bodyHtml, scriptHtml) => {
         const html = [
-          '<!DOCTYPE html><html><body style="margin:0;display:grid;place-items:center;height:100vh;background:#020617;color:#fff;font-family:sans-serif">',
-          '<div style="text-align:center"><h2>Turbo Tap Arena</h2>',
-          '<p id="s" style="font-size:48px;color:#fbbf24;margin:12px 0">0</p>',
-          '<button onclick="document.getElementById(\'s\').textContent=+document.getElementById(\'s\').textContent+1" style="padding:16px 32px;font-size:20px;border-radius:14px;border:0;background:#fb7185;color:#020617;font-weight:800;cursor:pointer">TAP!</button>',
-          '</div></body></html>'
-        ].join("");
-        return "data:text/html;charset=utf-8," + encodeURIComponent(html);
+          '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1.0">',
+          '<style>*{box-sizing:border-box}body{margin:0;background:#050814;color:#f8fafc;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:12px;gap:10px}',
+          '.hud{display:flex;gap:12px;align-items:center;font-size:13px;font-weight:700;color:#fbbf24}',
+          'button.act{padding:10px 16px;border-radius:10px;border:0;font-weight:800;cursor:pointer;background:#fbbf24;color:#050814}',
+          'canvas{background:#0b1224;border:1px solid rgba(255,255,255,.15);border-radius:14px;max-width:100%;touch-action:none}</style></head><body>',
+          '<div class="hud"><span>' + title + '</span><span id="status">Ready</span></div>',
+          bodyHtml,
+          '<script>' + (scriptHtml || '') + '<\/script></body></html>'
+        ].join('');
+        return 'data:text/html;charset=utf-8,' + encodeURIComponent(html);
+      };
+
+      if (type === 'ludo') {
+        return wrap('Ludo Royale',
+          '<div style="display:grid;grid-template-columns:repeat(4,54px);gap:6px" id="board"></div><button class="act" id="rollBtn">Roll Dice</button>',
+          'var pos=[0,0],turn=0,b=document.getElementById("board"),st=document.getElementById("status");' +
+          'function draw(){b.innerHTML="";for(var i=0;i<16;i++){var p=pos[0]===i?"P1":(pos[1]===i?"P2":"");b.innerHTML+="<div style=\\"height:54px;border-radius:10px;background:"+(i%2?"#1e293b":"#0f172a")+";display:grid;place-items:center;font-weight:800;border:1px solid #334155\\">"+(p||(i+1))+"</div>";}}' +
+          'draw();document.getElementById("rollBtn").onclick=function(){var d=Math.floor(Math.random()*6)+1;pos[turn]=(pos[turn]+d)%16;st.textContent="P"+(turn+1)+" rolled "+d;if(pos[turn]===15)st.textContent="P"+(turn+1)+" Wins!";turn=1-turn;draw();};'
+        );
       }
-      const html = [
-        '<!DOCTYPE html><html><body style="margin:0;display:grid;place-items:center;height:100vh;background:#020617;color:#fff;font-family:sans-serif">',
-        '<div style="text-align:center"><h2>Neon Reflex</h2>',
-        '<div style="position:relative;width:320px;height:220px;border:1px solid #334155;border-radius:14px;margin:12px auto">',
-        '<button id="orb" style="position:absolute;width:44px;height:44px;border-radius:999px;border:0;background:#fbbf24;cursor:pointer"></button>',
-        '</div><div>Score: <span id="sc">0</span></div></div>',
-        '<script>var sc=0;var orb=document.getElementById("orb");function move(){orb.style.left=(Math.random()*270)+"px";orb.style.top=(Math.random()*170)+"px";}orb.onclick=function(){sc++;document.getElementById("sc").textContent=sc;move();};move();setInterval(move,1100);<\/script>',
-        '</body></html>'
-      ].join("");
-      return "data:text/html;charset=utf-8," + encodeURIComponent(html);
+
+      if (type === 'chess') {
+        return wrap('Chess Blitz',
+          '<div id="chessBoard" style="display:grid;grid-template-columns:repeat(8,42px);border:2px solid #fbbf24;border-radius:8px;overflow:hidden"></div><button class="act" id="resetChess">Reset Board</button>',
+          'var start=["♜","♞","♝","♛","♚","♝","♞","♜","♟","♟","♟","♟","♟","♟","♟","♟","","","","","","","", "","","","","","","","", "","","","","","","","", "♙","♙","♙","♙","♙","♙","♙","♙","♖","♘","♗","♕","♔","♗","♘","♖"];' +
+          'var board=start.slice(),sel=-1,turn="W",el=document.getElementById("chessBoard"),st=document.getElementById("status");' +
+          'function render(){el.innerHTML="";board.forEach(function(pc,idx){var dark=((Math.floor(idx/8)+(idx%8))%2)===1;var d=document.createElement("div");d.style.cssText="width:42px;height:42px;display:grid;place-items:center;font-size:24px;cursor:pointer;background:"+(sel===idx?"#f59e0b":(dark?"#334155":"#cbd5e1"))+";color:#050814";d.textContent=pc;d.onclick=function(){if(sel===-1&&pc){sel=idx;render();}else if(sel!==-1){if(sel!==idx){board[idx]=board[sel];board[sel]="";turn=turn==="W"?"B":"W";st.textContent="Turn: "+turn;}sel=-1;render();}};el.appendChild(d);});}' +
+          'render();document.getElementById("resetChess").onclick=function(){board=start.slice();sel=-1;turn="W";st.textContent="Turn: W";render();};'
+        );
+      }
+
+      if (type === 'cricket') {
+        return wrap('Super Over Cricket',
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="act" data-r="1">Single (1)</button><button class="act" data-r="4">Boundary (4)</button><button class="act" data-r="6">SIX (6)</button></div>',
+          'var runs=0,balls=0,st=document.getElementById("status");document.querySelectorAll("[data-r]").forEach(function(btn){btn.onclick=function(){if(balls>=6){runs=0;balls=0;}var r=+btn.dataset.r;var out=Math.random()<0.18;balls++;if(out){st.textContent="OUT! Final: "+runs+"/"+(balls)+" balls";}else{runs+=r;st.textContent="Score: "+runs+" ("+balls+"/6)";}};});'
+        );
+      }
+
+      if (type === 'balloon') {
+        return wrap('Balloon Shooter',
+          '<canvas id="c" width="420" height="300"></canvas>',
+          'var c=document.getElementById("c"),ctx=c.getContext("2d"),score=0,st=document.getElementById("status");' +
+          'var balloons=[];for(var i=0;i<7;i++)balloons.push({x:40+i*52,y:260+Math.random()*60,r:20,v:1.2+Math.random()*1.5,col:["#f43f5e","#fbbf24","#22d3ee","#a855f7"][i%4]});' +
+          'c.onclick=function(e){var rect=c.getBoundingClientRect();var mx=(e.clientX-rect.left)*(c.width/rect.width);var my=(e.clientY-rect.top)*(c.height/rect.height);balloons.forEach(function(b){if(Math.hypot(mx-b.x,my-b.y)<b.r+8){score++;b.y=310;st.textContent="Popped: "+score;}});};' +
+          'function loop(){ctx.clearRect(0,0,c.width,c.height);balloons.forEach(function(b){b.y-=b.v;if(b.y<-25){b.y=315;b.x=30+Math.random()*(c.width-60);}ctx.fillStyle=b.col;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill();});requestAnimationFrame(loop);}loop();'
+        );
+      }
+
+      if (type === 'cycle' || type === 'bike' || type === 'hill') {
+        var accent = type === 'bike' ? '#f43f5e' : (type === 'hill' ? '#10b981' : '#22d3ee');
+        return wrap(type === 'bike' ? 'Bike Riding Turbo' : (type === 'hill' ? 'Hill Climbing Pro' : 'Cycle Riding Rush'),
+          '<canvas id="c" width="440" height="260"></canvas><div style="display:flex;gap:10px"><button class="act" id="up">Jump / Climb</button><button class="act" id="boost">Boost</button></div>',
+          'var c=document.getElementById("c"),ctx=c.getContext("2d"),y=190,vy=0,dist=0,boost=1,st=document.getElementById("status");' +
+          'document.getElementById("up").onclick=function(){if(y>=188)vy=-9.5;};document.getElementById("boost").onmousedown=function(){boost=2.4;};document.getElementById("boost").onmouseup=function(){boost=1;};' +
+          'function loop(){ctx.clearRect(0,0,c.width,c.height);dist+=2.5*boost;var hillY=195+Math.sin(dist*0.03)*22;vy+=0.45;y+=vy;if(y>hillY){y=hillY;vy=0;}' +
+          'ctx.strokeStyle="#475569";ctx.beginPath();for(var x=0;x<c.width;x+=10){var hy=195+Math.sin((dist+x)*0.03)*22;if(x===0)ctx.moveTo(x,hy);else ctx.lineTo(x,hy);}ctx.stroke();' +
+          'ctx.fillStyle="'+accent+'";ctx.beginPath();ctx.arc(90,y-14,14,0,Math.PI*2);ctx.fill();st.textContent="Distance: "+Math.floor(dist)+"m";requestAnimationFrame(loop);}loop();'
+        );
+      }
+
+      if (type === 'temple') {
+        return wrap('Temple Run Dash',
+          '<canvas id="c" width="380" height="280"></canvas><div style="display:flex;gap:10px"><button class="act" id="L">Left</button><button class="act" id="R">Right</button></div>',
+          'var c=document.getElementById("c"),ctx=c.getContext("2d"),lane=1,score=0,obs=[];var lanes=[85,190,295],st=document.getElementById("status");' +
+          'document.getElementById("L").onclick=function(){lane=Math.max(0,lane-1);};document.getElementById("R").onclick=function(){lane=Math.min(2,lane+1);};' +
+          'setInterval(function(){obs.push({l:Math.floor(Math.random()*3),y:-20});},950);' +
+          'function loop(){ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="#1e293b";ctx.fillRect(45,0,290,280);' +
+          'ctx.fillStyle="#fbbf24";ctx.fillRect(lanes[lane]-18,225,36,36);' +
+          'for(var i=obs.length-1;i>=0;i--){obs[i].y+=4.2;ctx.fillStyle="#ef4444";ctx.fillRect(lanes[obs[i].l]-18,obs[i].y,36,24);if(obs[i].y>205&&obs[i].y<255&&obs[i].l===lane){score=0;st.textContent="Hit! Reset";obs.splice(i,1);continue;}if(obs[i].y>290){score++;st.textContent="Score: "+score;obs.splice(i,1);}}requestAnimationFrame(loop);}loop();'
+        );
+      }
+
+      if (type === 'tap') {
+        return wrap('Turbo Tap Arena',
+          '<p id="s" style="font-size:46px;color:#fbbf24;margin:6px">0</p><button class="act" id="tapBtn">TAP!</button>',
+          'var s=0;document.getElementById("tapBtn").onclick=function(){s++;document.getElementById("s").textContent=s;document.getElementById("status").textContent="Taps: "+s;};'
+        );
+      }
+
+      return wrap('Neon Reflex',
+        '<canvas id="c" width="360" height="240"></canvas>',
+        'var c=document.getElementById("c"),ctx=c.getContext("2d"),orb={x:180,y:120,r:24},score=0,st=document.getElementById("status");' +
+        'c.onclick=function(e){var r=c.getBoundingClientRect();var mx=(e.clientX-r.left)*(c.width/r.width);var my=(e.clientY-r.top)*(c.height/r.height);if(Math.hypot(mx-orb.x,my-orb.y)<orb.r+8){score++;orb.x=40+Math.random()*280;orb.y=40+Math.random()*160;st.textContent="Score: "+score;}};' +
+        'function loop(){ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="#fbbf24";ctx.beginPath();ctx.arc(orb.x,orb.y,orb.r,0,Math.PI*2);ctx.fill();requestAnimationFrame(loop);}loop();'
+      );
     }
 
     function openGame(id) {
@@ -454,8 +534,8 @@
       } else if (g.mode === "local") {
         iframe.src = buildLocalGameSrc(g.type);
       } else {
-        const msg = '<!DOCTYPE html><html><body style="display:grid;place-items:center;height:100vh;margin:0;background:#090d16;color:#e2e8f0;font-family:sans-serif;text-align:center"><div><h3>' + g.title + '</h3><p style="color:#94a3b8;font-size:13px">Connect your HTML5 partner feed URL in FEED_URL to launch external games.</p></div></body></html>';
-        iframe.src = "data:text/html;charset=utf-8," + encodeURIComponent(msg);
+        const map = { Racing: 'hill', Sports: 'cricket', Puzzle: 'chess', Action: 'temple', Multiplayer: 'ludo', Arcade: 'balloon' };
+        iframe.src = buildLocalGameSrc(map[g.category] || 'reflex');
       }
       document.getElementById("playerModal").classList.remove("hidden");
       renderAiPicks();
