@@ -76,7 +76,7 @@
         </div>
         <div class="rounded-2xl bg-slate-950/75 border border-white/10 px-4 py-3">
           <p class="text-[10px] uppercase tracking-wider text-slate-400">Catalog Size</p>
-          <p id="catalogStat" class="text-xl font-black text-amber-300 font-mono">1,022+</p>
+          <p id="catalogStat" class="text-xl font-black text-amber-300 font-mono">1,022</p>
         </div>
       </div>
     </section>
@@ -101,10 +101,6 @@
       </div>
 
       <div class="pt-3 border-t border-white/10 space-y-2">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Update History</h3>
-        <div id="historyList" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
-      </div>
-      <div class="pt-3 border-t border-white/10 space-y-2">
         <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">Adsterra Ad Slots (Live Sync)</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <input id="adminNativeAdUrl" type="url" placeholder="Native Banner Script URL (https://...)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs" />
@@ -113,6 +109,11 @@
           <input id="adminBanner300Src" type="url" placeholder="300x250 Banner Script URL" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs" />
         </div>
         <button id="saveAdsBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 hover:bg-amber-300">Save Ad Slots Live</button>
+      </div>
+
+      <div class="pt-3 border-t border-white/10 space-y-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Update History</h3>
+        <div id="historyList" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
       </div>
     </section>
 
@@ -139,6 +140,25 @@
 
     <!-- Games Grid -->
     <section id="gamesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></section>
+
+    <!-- Sponsored Ad Slots -->
+    <section id="adSlotsSection" class="rounded-2xl bg-slate-900/75 border border-white/10 p-4 sm:p-5 space-y-4">
+      <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400">
+        <span>Sponsored</span>
+        <span id="adStatusLabel">Ready for Adsterra Slots</span>
+      </div>
+      <div id="nativeAdMount" class="w-full min-h-[56px] rounded-xl bg-slate-950/70 border border-white/5 p-2 flex items-center justify-center text-xs text-slate-500">
+        Native Banner Slot (Configure in Admin)
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <div id="banner300Mount" class="w-[300px] h-[250px] rounded-xl bg-slate-950/70 border border-white/5 overflow-hidden flex items-center justify-center text-xs text-slate-500">
+          300x250 Banner Slot
+        </div>
+        <div id="socialBarMount" class="min-w-[260px] rounded-xl bg-slate-950/70 border border-white/5 px-4 py-3 text-[11px] text-slate-400 text-center">
+          Social Bar Slot (Active when configured)
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Floating AI Saathi Button -->
@@ -217,35 +237,27 @@
     </form>
   </div>
 
-    <!-- Sponsored Ad Slots (Non-Intrusive, Safe for Guest & Login Play) -->
-    <section id="adSlotsSection" class="rounded-2xl bg-slate-900/75 border border-white/10 p-4 sm:p-5 space-y-4">
-      <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400">
-        <span>Sponsored</span>
-        <span id="adStatusLabel">Ready for Adsterra Slots</span>
+  <!-- Info Modal (About, Privacy, Terms, Contact) -->
+  <div id="infoModal" class="fixed inset-0 z-50 hidden bg-black/80 p-4 flex items-center justify-center">
+    <div class="w-full max-w-lg bg-slate-900 border border-white/15 rounded-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="infoModalTitle" class="font-bold text-base text-amber-300">Info</h3>
+        <button type="button" id="closeInfoModalBtn" class="px-2.5 py-1 rounded-lg text-xs bg-white/10">Close</button>
       </div>
-      <div id="nativeAdMount" class="w-full min-h-[56px] rounded-xl bg-slate-950/70 border border-white/5 p-2 flex items-center justify-center text-xs text-slate-500">
-        Native Banner Slot (Configure in Admin)
-      </div>
-      <div class="flex flex-wrap items-center justify-center gap-4">
-        <div id="banner300Mount" class="w-[300px] h-[250px] rounded-xl bg-slate-950/70 border border-white/5 overflow-hidden flex items-center justify-center text-xs text-slate-500">
-          300x250 Banner Slot
-        </div>
-        <div id="socialBarMount" class="min-w-[260px] rounded-xl bg-slate-950/70 border border-white/5 px-4 py-3 text-[11px] text-slate-400 text-center">
-          Social Bar Slot (Active when configured)
-        </div>
-      </div>
-    </section>
+      <div id="infoModalBody" class="text-xs text-slate-300 space-y-2 leading-relaxed"></div>
+    </div>
+  </div>
 
   <footer class="border-t border-white/10 py-5 text-center text-xs text-slate-400">
     <span id="footerBrand">Nexora Arcade</span> &bull; Founded by <span class="text-white font-semibold">Satyavrat</span> &bull; Works on Mobile &amp; PC
     <div class="mt-2 flex flex-wrap items-center justify-center gap-3 text-[11px]">
-      <button type="button" onclick="openInfoModal('about')" class="hover:text-amber-300">About Us</button>
+      <button type="button" data-info="about" class="info-link hover:text-amber-300">About Us</button>
       <span>&bull;</span>
-      <button type="button" onclick="openInfoModal('privacy')" class="hover:text-amber-300">Privacy Policy</button>
+      <button type="button" data-info="privacy" class="info-link hover:text-amber-300">Privacy Policy</button>
       <span>&bull;</span>
-      <button type="button" onclick="openInfoModal('terms')" class="hover:text-amber-300">Terms</button>
+      <button type="button" data-info="terms" class="info-link hover:text-amber-300">Terms</button>
       <span>&bull;</span>
-      <button type="button" onclick="openInfoModal('contact')" class="hover:text-amber-300">Contact</button>
+      <button type="button" data-info="contact" class="info-link hover:text-amber-300">Contact</button>
     </div>
   </footer>
 
@@ -261,18 +273,31 @@
       Multiplayer: ["#6366f1", "#06b6d4"]
     };
 
+    const INFO_PAGES = {
+      about: { title: "About Nexora Arcade", body: "<p><strong>Nexora Arcade</strong> is an AI-assisted HTML5 gaming portal founded by <strong>Satyavrat</strong>.</p><p>Play instant games on mobile or PC in Guest Mode or with optional login.</p>" },
+      privacy: { title: "Privacy Policy", body: "<p>Visitors can play games without creating an account. Ad networks (such as Adsterra or AdSense) may use cookies to serve relevant ads.</p>" },
+      terms: { title: "Terms of Use", body: "<p>All embedded partner games remain the property of their respective creators. Do not bypass ad-block or policy notices.</p>" },
+      contact: { title: "Contact Us", body: "<p>Founder: <strong>Satyavrat</strong></p><p>Email: <a href=\"mailto:asmusicproduction0@gmail.com\" class=\"text-cyan-300 underline\">asmusicproduction0@gmail.com</a></p>" }
+    };
+
     function makeThumbDataUrl(title, category, idNum) {
       const [c1, c2] = THEME_COLORS[category] || ["#f59e0b", "#f43f5e"];
       const safeTitle = String(title).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300">
-        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1120"/><stop offset="55%" stop-color="#111827"/><stop offset="100%" stop-color="${c1}" stop-opacity="0.35"/></linearGradient></defs>
-        <rect width="480" height="300" fill="url(#g)"/>
-        <circle cx="410" cy="60" r="90" fill="${c2}" fill-opacity="0.16"/>
-        <rect x="24" y="24" width="110" height="30" rx="15" fill="${c1}" fill-opacity="0.22" stroke="${c1}" stroke-opacity="0.6"/>
-        <text x="79" y="44" fill="#fff" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="middle">${category}</text>
-        <text x="24" y="172" fill="#fff" font-family="Arial,sans-serif" font-size="30" font-weight="900">${safeTitle}</text>
-        <text x="24" y="210" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="15">PLAY NOW &bull; #${idNum}</text>
-      </svg>`;
+      const svg = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300">',
+        '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">',
+        '<stop offset="0%" stop-color="#0b1120"/>',
+        '<stop offset="55%" stop-color="#111827"/>',
+        '<stop offset="100%" stop-color="' + c1 + '" stop-opacity="0.35"/>',
+        '</linearGradient></defs>',
+        '<rect width="480" height="300" fill="url(#g)"/>',
+        '<circle cx="410" cy="60" r="90" fill="' + c2 + '" fill-opacity="0.16"/>',
+        '<rect x="24" y="24" width="110" height="30" rx="15" fill="' + c1 + '" fill-opacity="0.22" stroke="' + c1 + '" stroke-opacity="0.6"/>',
+        '<text x="79" y="44" fill="#fff" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="middle">' + category + '</text>',
+        '<text x="24" y="172" fill="#fff" font-family="Arial,sans-serif" font-size="30" font-weight="900">' + safeTitle + '</text>',
+        '<text x="24" y="210" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="15">PLAY NOW &#8226; #' + idNum + '</text>',
+        '</svg>'
+      ].join("");
       return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
 
@@ -286,13 +311,12 @@
       const cats = CATEGORIES.slice(1);
       for (let i = 1; i <= 1020; i++) {
         const cat = cats[i % cats.length];
-        const title = `${cat} Quest #${i}`;
         list.push({
-          id: `feed-${i}`,
-          title,
+          id: "feed-" + i,
+          title: cat + " Quest #" + i,
           category: cat,
           plays: Math.floor(Math.random() * 5000) + 50,
-          thumb: makeThumbDataUrl(`${cat} #${i}`, cat, i),
+          thumb: makeThumbDataUrl(cat + " #" + i, cat, i),
           embedUrl: "",
           mode: "placeholder"
         });
@@ -315,30 +339,30 @@
         { version: "v0.1", date: new Date().toLocaleString(), note: "Initial Nexora Arcade launch" },
         { version: "v0.2", date: new Date().toLocaleString(), note: "Added Firebase Email/Password Admin Lock" },
         { version: "v0.3", date: new Date().toLocaleString(), note: "Added SVG game thumbnails, gaming theme, AI Saathi & active users counter" },
-        { version: "v0.4", date: new Date().toLocaleString(), note: "Added Adsterra ad slots hook + policy links & admin ad-code editor" }
+        { version: "v0.4", date: new Date().toLocaleString(), note: "Fixed script leak, added Adsterra ad slots hook & policy modals" }
       ];
       localStorage.setItem("nexora_history", JSON.stringify(historyLog));
     }
 
     function nextVersion() {
-      const last = historyLog[0]?.version || "v0.3";
+      const last = historyLog[0]?.version || "v0.4";
       const m = last.match(/v(\d+)\.(\d+)/);
-      return m ? `v${m[1]}.${Number(m[2]) + 1}` : "v0.3";
+      return m ? ("v" + m[1] + "." + (Number(m[2]) + 1)) : "v0.4";
     }
 
     function renderHistory() {
-      document.getElementById("versionBadge").textContent = historyLog[0]?.version || "v0.3";
+      document.getElementById("versionBadge").textContent = historyLog[0]?.version || "v0.4";
       document.getElementById("historyList").innerHTML = historyLog.map(h =>
-        `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-950/80 border border-white/10">
-          <div><span class="font-mono text-emerald-300 font-bold">${h.version}</span> &mdash; <span>${h.note}</span></div>
-          <span class="text-[10px] text-slate-400 shrink-0">${h.date}</span>
-        </div>`
+        '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-950/80 border border-white/10">' +
+          '<div><span class="font-mono text-emerald-300 font-bold">' + h.version + '</span> &mdash; <span>' + h.note + '</span></div>' +
+          '<span class="text-[10px] text-slate-400 shrink-0">' + h.date + '</span>' +
+        '</div>'
       ).join("");
     }
 
     function applyBranding(name) {
       const clean = (name || "Nexora Arcade").trim();
-      document.title = `${clean} — AI Gaming Portal | Founded by Satyavrat`;
+      document.title = clean + " — AI Gaming Portal | Founded by Satyavrat";
       document.getElementById("brandTitle").textContent = clean;
       document.getElementById("footerBrand").textContent = clean;
       document.getElementById("brandLogoBox").textContent = clean.charAt(0).toUpperCase() || "N";
@@ -347,38 +371,40 @@
     function syncAuthUI() {
       const badge = document.getElementById("userBadge");
       const btn = document.getElementById("authBtn");
-      badge.textContent = currentUser ? `Logged in: ${currentUser}` : "Guest Mode";
+      badge.textContent = currentUser ? ("Logged in: " + currentUser) : "Guest Mode";
       btn.textContent = currentUser ? "Logout" : "Login";
     }
 
     function renderCategories() {
       const bar = document.getElementById("categoryBar");
       bar.innerHTML = CATEGORIES.map(cat =>
-        `<button type="button" data-cat="${cat}" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold border ${
-          cat === activeCategory ? "bg-amber-400 text-slate-950 border-amber-400" : "bg-slate-900 text-slate-300 border-white/10 hover:bg-white/10"
-        }">${cat}</button>`
+        '<button type="button" data-cat="' + cat + '" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold border ' +
+        (cat === activeCategory ? "bg-amber-400 text-slate-950 border-amber-400" : "bg-slate-900 text-slate-300 border-white/10 hover:bg-white/10") +
+        '">' + cat + '</button>'
       ).join("");
-      bar.querySelectorAll(".cat-btn").forEach(b => b.onclick = () => {
-        activeCategory = b.dataset.cat;
-        renderCategories();
-        renderGames();
+      bar.querySelectorAll(".cat-btn").forEach(b => {
+        b.onclick = () => {
+          activeCategory = b.dataset.cat;
+          renderCategories();
+          renderGames();
+        };
       });
     }
 
-    function cardHTML(g, compact = false) {
+    function cardHTML(g, compact) {
       const isFav = favorites.includes(g.id);
       const isPin = g.id === pinnedGameId;
-      return `
-        <article data-id="${g.id}" class="game-card neon-card group cursor-pointer rounded-2xl overflow-hidden flex flex-col">
-          <div class="aspect-[16/10] bg-slate-950 overflow-hidden relative">
-            <img src="${g.thumb}" alt="${g.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition" />
-            <span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/75 text-amber-300 border border-white/10">${isPin ? "Pinned" : (isFav ? "Saved" : g.category)}</span>
-          </div>
-          <div class="p-2.5 flex-1 flex flex-col justify-between">
-            <h3 class="font-bold ${compact ? "text-xs" : "text-sm"} truncate">${g.title}</h3>
-            <p class="text-[10px] text-slate-400 mt-0.5">${g.plays.toLocaleString()} plays</p>
-          </div>
-        </article>`;
+      const badge = isPin ? "Pinned" : (isFav ? "Saved" : g.category);
+      return '<article data-id="' + g.id + '" class="game-card neon-card group cursor-pointer rounded-2xl overflow-hidden flex flex-col">' +
+        '<div class="aspect-[16/10] bg-slate-950 overflow-hidden relative">' +
+          '<img src="' + g.thumb + '" alt="' + g.title + '" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition" />' +
+          '<span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/75 text-amber-300 border border-white/10">' + badge + '</span>' +
+        '</div>' +
+        '<div class="p-2.5 flex-1 flex flex-col justify-between">' +
+          '<h3 class="font-bold ' + (compact ? "text-xs" : "text-sm") + ' truncate">' + g.title + '</h3>' +
+          '<p class="text-[10px] text-slate-400 mt-0.5">' + g.plays.toLocaleString() + ' plays</p>' +
+        '</div>' +
+      '</article>';
     }
 
     function renderAiPicks() {
@@ -388,7 +414,7 @@
       );
       const grid = document.getElementById("aiPicksGrid");
       grid.innerHTML = ranked.slice(0, 6).map(g => cardHTML(g, true)).join("");
-      grid.querySelectorAll(".game-card").forEach(c => c.onclick = () => openGame(c.dataset.id));
+      grid.querySelectorAll(".game-card").forEach(c => { c.onclick = () => openGame(c.dataset.id); });
     }
 
     function renderGames() {
@@ -397,43 +423,58 @@
         (activeCategory === "All" || g.category === activeCategory) &&
         (!q || g.title.toLowerCase().includes(q) || g.category.toLowerCase().includes(q))
       );
-      document.getElementById("catalogCount").textContent = `Showing ${filtered.length.toLocaleString()} of ${catalog.length.toLocaleString()} games`;
+      document.getElementById("catalogCount").textContent = "Showing " + filtered.length.toLocaleString() + " of " + catalog.length.toLocaleString() + " games";
       document.getElementById("catalogStat").textContent = catalog.length.toLocaleString();
       const grid = document.getElementById("gamesGrid");
-      grid.innerHTML = filtered.slice(0, 120).map(g => cardHTML(g)).join("");
-      grid.querySelectorAll(".game-card").forEach(c => c.onclick = () => openGame(c.dataset.id));
+      grid.innerHTML = filtered.slice(0, 120).map(g => cardHTML(g, false)).join("");
+      grid.querySelectorAll(".game-card").forEach(c => { c.onclick = () => openGame(c.dataset.id); });
     }
 
     function buildLocalGameSrc(type) {
       if (type === "tap") {
-        return `data:text/html;charset=utf-8,${encodeURIComponent(`<body style="margin:0;display:grid;place-items:center;height:100vh;background:#020617;color:#fff;font-family:sans-serif"><div style="text-align:center"><h2>Turbo Tap Arena</h2><p id="s" style="font-size:48px;color:#fbbf24">0</p><button onclick="document.getElementById('s').textContent=+document.getElementById('s').textContent+1" style="padding:16px 32px;font-size:20px;border-radius:14px;border:0;background:#fb7185;color:#020617;font-weight:800;cursor:pointer">TAP!</button></div>
-  <!-- Info Modal (About, Privacy, Terms, Contact) -->
-  <div id="infoModal" class="fixed inset-0 z-50 hidden bg-black/80 p-4 flex items-center justify-center">
-    <div class="w-full max-w-lg bg-slate-900 border border-white/15 rounded-2xl p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 id="infoModalTitle" class="font-bold text-base text-amber-300">Info</h3>
-        <button type="button" onclick="closeInfoModal()" class="px-2.5 py-1 rounded-lg text-xs bg-white/10">Close</button>
-      </div>
-      <div id="infoModalBody" class="text-xs text-slate-300 space-y-2 leading-relaxed"></div>
-    </div>
-  </div>
-  <script>
-    const INFO_PAGES = {
-      about: { title: "About Nexora Arcade", body: "<p><strong>Nexora Arcade</strong> is an AI-assisted HTML5 gaming portal founded by <strong>Satyavrat</strong>.</p><p>Play instant games on mobile or PC in Guest Mode or with optional login.</p>" },
-      privacy: { title: "Privacy Policy", body: "<p>Visitors can play games without creating an account. Ad networks (such as Adsterra or AdSense) may use cookies to serve relevant ads.</p>" },
-      terms: { title: "Terms of Use", body: "<p>All embedded partner games remain the property of their respective creators. Do not bypass ad-block/policy notices.</p>" },
-      contact: { title: "Contact Us", body: "<p>Founder: <strong>Satyavrat</strong></p><p>For partnerships or ad inquiries, update your contact email in the site settings.</p>" }
-    };
-    function openInfoModal(key) {
-      const item = INFO_PAGES[key];
-      if (!item) return;
-      document.getElementById("infoModalTitle").textContent = item.title;
-      document.getElementById("infoModalBody").innerHTML = item.body;
-      document.getElementById("infoModal").classList.remove("hidden");
+        const html = [
+          '<!DOCTYPE html><html><body style="margin:0;display:grid;place-items:center;height:100vh;background:#020617;color:#fff;font-family:sans-serif">',
+          '<div style="text-align:center"><h2>Turbo Tap Arena</h2>',
+          '<p id="s" style="font-size:48px;color:#fbbf24;margin:12px 0">0</p>',
+          '<button onclick="document.getElementById(\'s\').textContent=+document.getElementById(\'s\').textContent+1" style="padding:16px 32px;font-size:20px;border-radius:14px;border:0;background:#fb7185;color:#020617;font-weight:800;cursor:pointer">TAP!</button>',
+          '</div></body></html>'
+        ].join("");
+        return "data:text/html;charset=utf-8," + encodeURIComponent(html);
+      }
+      const html = [
+        '<!DOCTYPE html><html><body style="margin:0;display:grid;place-items:center;height:100vh;background:#020617;color:#fff;font-family:sans-serif">',
+        '<div style="text-align:center"><h2>Neon Reflex</h2>',
+        '<div style="position:relative;width:320px;height:220px;border:1px solid #334155;border-radius:14px;margin:12px auto">',
+        '<button id="orb" style="position:absolute;width:44px;height:44px;border-radius:999px;border:0;background:#fbbf24;cursor:pointer"></button>',
+        '</div><div>Score: <span id="sc">0</span></div></div>',
+        '<script>var sc=0;var orb=document.getElementById("orb");function move(){orb.style.left=(Math.random()*270)+"px";orb.style.top=(Math.random()*170)+"px";}orb.onclick=function(){sc++;document.getElementById("sc").textContent=sc;move();};move();setInterval(move,1100);<\/script>',
+        '</body></html>'
+      ].join("");
+      return "data:text/html;charset=utf-8," + encodeURIComponent(html);
     }
-    function closeInfoModal() {
-      document.getElementById("infoModal").classList.add("hidden");
+
+    function openGame(id) {
+      const g = catalog.find(x => x.id === id);
+      if (!g) return;
+      activeGame = g;
+      affinity[g.category] = (affinity[g.category] || 0) + 1;
+      localStorage.setItem("nexora_affinity", JSON.stringify(affinity));
+      document.getElementById("playerTitle").textContent = g.title;
+      document.getElementById("playerMeta").textContent = g.category + " • " + (currentUser ? "Synced Profile" : "Guest Mode");
+      document.getElementById("favBtn").textContent = favorites.includes(g.id) ? "Saved" : "Save";
+      const iframe = document.getElementById("gameIframe");
+      if (g.embedUrl) {
+        iframe.src = g.embedUrl;
+      } else if (g.mode === "local") {
+        iframe.src = buildLocalGameSrc(g.type);
+      } else {
+        const msg = '<!DOCTYPE html><html><body style="display:grid;place-items:center;height:100vh;margin:0;background:#090d16;color:#e2e8f0;font-family:sans-serif;text-align:center"><div><h3>' + g.title + '</h3><p style="color:#94a3b8;font-size:13px">Connect your HTML5 partner feed URL in FEED_URL to launch external games.</p></div></body></html>';
+        iframe.src = "data:text/html;charset=utf-8," + encodeURIComponent(msg);
+      }
+      document.getElementById("playerModal").classList.remove("hidden");
+      renderAiPicks();
     }
+
     function applyAdConfig(ads) {
       if (!ads) return;
       const status = document.getElementById("adStatusLabel");
@@ -449,7 +490,7 @@
       if (ads.banner300Key && ads.banner300Src && bannerMount) {
         bannerMount.innerHTML = "";
         const cfg = document.createElement("script");
-        cfg.textContent = `atOptions = { key: "${ads.banner300Key}", format: "iframe", height: 250, width: 300, params: {} };`;
+        cfg.textContent = 'atOptions = { key: "' + ads.banner300Key + '", format: "iframe", height: 250, width: 300, params: {} };';
         const s = document.createElement("script");
         s.dataset.cfasync = "false"; s.src = ads.banner300Src;
         bannerMount.appendChild(cfg);
@@ -461,57 +502,36 @@
         s.dataset.cfasync = "false"; s.src = ads.socialBarUrl;
         socialMount.appendChild(s);
       }
-      if (status) status.textContent = "Adsterra Slots Active";
-      if (document.getElementById("adminNativeAdUrl")) document.getElementById("adminNativeAdUrl").value = ads.nativeUrl || "";
-      if (document.getElementById("adminSocialBarUrl")) document.getElementById("adminSocialBarUrl").value = ads.socialBarUrl || "";
-      if (document.getElementById("adminBanner300Key")) document.getElementById("adminBanner300Key").value = ads.banner300Key || "";
-      if (document.getElementById("adminBanner300Src")) document.getElementById("adminBanner300Src").value = ads.banner300Src || "";
-    }
-    const prevLiveCfg = window.onLiveGamingConfig;
-    window.onLiveGamingConfig = function(cfg) {
-      if (prevLiveCfg) prevLiveCfg(cfg);
-      if (cfg && cfg.ads) applyAdConfig(cfg.ads);
-    };
-    document.getElementById("saveAdsBtn")?.addEventListener("click", async () => {
-      if (!isAdminAuthenticated) { adminLoginModal.classList.remove("hidden"); return; }
-      const ads = {
-        nativeUrl: document.getElementById("adminNativeAdUrl").value.trim(),
-        socialBarUrl: document.getElementById("adminSocialBarUrl").value.trim(),
-        banner300Key: document.getElementById("adminBanner300Key").value.trim(),
-        banner300Src: document.getElementById("adminBanner300Src").value.trim()
-      };
-      applyAdConfig(ads);
-      if (window.nexoraFirebase?.saveConfig) {
-        await window.nexoraFirebase.saveConfig({ ads });
+      if (status && (ads.nativeUrl || ads.banner300Src || ads.socialBarUrl)) {
+        status.textContent = "Adsterra Slots Active";
       }
-    });
-  </script>
-
-</body>`)}`;
-      }
-      return `data:text/html;charset=utf-8,${encodeURIComponent(`<body style="margin:0;display:grid;place-items:center;height:100vh;background:#020617;color:#fff;font-family:sans-serif"><div style="text-align:center"><h2>Neon Reflex</h2><div id="area" style="position:relative;width:320px;height:220px;border:1px solid #334155;border-radius:14px;margin:12px auto"><button id="orb" style="position:absolute;width:44px;height:44px;border-radius:999px;border:0;background:#fbbf24;cursor:pointer"></button></div><div>Score: <span id="sc">0</span></div></div><script>let sc=0;const orb=document.getElementById('orb');function move(){orb.style.left=Math.random()*270+'px';orb.style.top=Math.random()*170+'px';}orb.onclick=()=>{sc++;document.getElementById('sc').textContent=sc;move();};move();setInterval(move,1100);<\/script></body>`)}`;
-    }
-
-    function openGame(id) {
-      const g = catalog.find(x => x.id === id);
-      if (!g) return;
-      activeGame = g;
-      affinity[g.category] = (affinity[g.category] || 0) + 1;
-      localStorage.setItem("nexora_affinity", JSON.stringify(affinity));
-      document.getElementById("playerTitle").textContent = g.title;
-      document.getElementById("playerMeta").textContent = `${g.category} &bull; ${currentUser ? "Synced Profile" : "Guest Mode"}`;
-      document.getElementById("favBtn").textContent = favorites.includes(g.id) ? "Saved" : "Save";
-      const iframe = document.getElementById("gameIframe");
-      iframe.src = g.embedUrl || (g.mode === "local" ? buildLocalGameSrc(g.type) : `data:text/html;charset=utf-8,${encodeURIComponent(`<body style="display:grid;place-items:center;height:100vh;margin:0;background:#090d16;color:#e2e8f0;font-family:sans-serif"><h3>${g.title}</h3></body>`)}`);
-      document.getElementById("playerModal").classList.remove("hidden");
-      renderAiPicks();
+      const nInp = document.getElementById("adminNativeAdUrl");
+      const sInp = document.getElementById("adminSocialBarUrl");
+      const kInp = document.getElementById("adminBanner300Key");
+      const bInp = document.getElementById("adminBanner300Src");
+      if (nInp) nInp.value = ads.nativeUrl || "";
+      if (sInp) sInp.value = ads.socialBarUrl || "";
+      if (kInp) kInp.value = ads.banner300Key || "";
+      if (bInp) bInp.value = ads.banner300Src || "";
     }
 
     window.onLiveGamingConfig = function(cfg) {
       if (!cfg) return;
-      if (cfg.siteName) { applyBranding(cfg.siteName); document.getElementById("adminSiteName").value = cfg.siteName; }
-      if (typeof cfg.pinnedGameId === "string") { pinnedGameId = cfg.pinnedGameId; localStorage.setItem("nexora_pinned", pinnedGameId); document.getElementById("adminPinGameId").value = pinnedGameId; }
-      if (Array.isArray(cfg.historyLog) && cfg.historyLog.length) { historyLog = cfg.historyLog; localStorage.setItem("nexora_history", JSON.stringify(historyLog)); renderHistory(); }
+      if (cfg.siteName) {
+        applyBranding(cfg.siteName);
+        document.getElementById("adminSiteName").value = cfg.siteName;
+      }
+      if (typeof cfg.pinnedGameId === "string") {
+        pinnedGameId = cfg.pinnedGameId;
+        localStorage.setItem("nexora_pinned", pinnedGameId);
+        document.getElementById("adminPinGameId").value = pinnedGameId;
+      }
+      if (Array.isArray(cfg.historyLog) && cfg.historyLog.length) {
+        historyLog = cfg.historyLog;
+        localStorage.setItem("nexora_history", JSON.stringify(historyLog));
+        renderHistory();
+      }
+      if (cfg.ads) applyAdConfig(cfg.ads);
       document.getElementById("syncStatus").textContent = "Feed Sync: Live (Firestore)";
       renderAiPicks();
       renderGames();
@@ -519,7 +539,7 @@
 
     window.onActiveUsersUpdate = function(count) {
       const safe = Math.max(1, Number(count) || 1);
-      document.getElementById("activeUsersBadge").textContent = `${safe} Online`;
+      document.getElementById("activeUsersBadge").textContent = safe + " Online";
       document.getElementById("activeUsersStat").textContent = safe.toLocaleString();
     };
 
@@ -528,7 +548,7 @@
       const panel = document.getElementById("adminPanel");
       const status = document.getElementById("adminAuthStatus");
       if (isAdminAuthenticated) {
-        status.textContent = `Signed in as ${user.email}`;
+        status.textContent = "Signed in as " + user.email;
       } else {
         panel.classList.add("hidden");
       }
@@ -545,7 +565,7 @@
           const data = await res.json();
           if (Array.isArray(data) && data.length) {
             catalog = data.map((item, idx) => ({
-              id: item.id || `ext-${idx}`,
+              id: item.id || ("ext-" + idx),
               title: item.title || "Untitled Game",
               category: item.category || "Arcade",
               plays: Number(item.plays || 100),
@@ -559,6 +579,20 @@
       renderGames();
     }
 
+    // Info Modals
+    document.querySelectorAll(".info-link").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const item = INFO_PAGES[btn.dataset.info];
+        if (!item) return;
+        document.getElementById("infoModalTitle").textContent = item.title;
+        document.getElementById("infoModalBody").innerHTML = item.body;
+        document.getElementById("infoModal").classList.remove("hidden");
+      });
+    });
+    document.getElementById("closeInfoModalBtn").addEventListener("click", () => {
+      document.getElementById("infoModal").classList.add("hidden");
+    });
+
     // AI Saathi Assistant
     const aiModal = document.getElementById("aiSaathiModal");
     document.getElementById("aiSaathiBtn").addEventListener("click", () => aiModal.classList.remove("hidden"));
@@ -569,20 +603,23 @@
       const box = document.getElementById("aiChatMessages");
       const q = inp.value.trim();
       if (!q) return;
-      box.innerHTML += `<div class="p-2.5 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-100 ml-8">${q}</div>`;
+      box.innerHTML += '<div class="p-2.5 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-100 ml-8">' + q.replace(/</g, "&lt;") + '</div>';
       const ql = q.toLowerCase();
       let reply = "Try <strong>Neon Reflex</strong> ya <strong>Turbo Tap Arena</strong> for instant guest play. Category filter se Action, Racing, ya Puzzle explore karo.";
       if (ql.includes("racing")) reply = "Racing lovers ke liye <strong>Racing Quest</strong> filter try karo — WASD / Arrow keys ya touch se best chalte hain.";
       else if (ql.includes("puzzle")) reply = "Brain break ke liye <strong>Puzzle Quest</strong> filter open karo aur koi bhi card tap karke turant khelo.";
       else if (ql.includes("login") || ql.includes("guest")) reply = "Bina login ke <strong>Guest Mode</strong> mein saare games chalte hain. Login sirf favorites sync ke liye optional hai.";
-      box.innerHTML += `<div class="p-3 rounded-xl bg-slate-800/90 border border-white/10 text-slate-200 mr-6">${reply}</div>`;
+      box.innerHTML += '<div class="p-3 rounded-xl bg-slate-800/90 border border-white/10 text-slate-200 mr-6">' + reply + '</div>';
       inp.value = "";
       box.scrollTop = box.scrollHeight;
     });
 
     document.getElementById("searchInput").addEventListener("input", renderGames);
     document.getElementById("shuffleAiBtn").addEventListener("click", () => { catalog.sort(() => Math.random() - 0.5); renderAiPicks(); });
-    document.getElementById("closePlayerBtn").addEventListener("click", () => { document.getElementById("gameIframe").src = ""; document.getElementById("playerModal").classList.add("hidden"); });
+    document.getElementById("closePlayerBtn").addEventListener("click", () => {
+      document.getElementById("gameIframe").src = "";
+      document.getElementById("playerModal").classList.add("hidden");
+    });
     document.getElementById("favBtn").addEventListener("click", () => {
       if (!activeGame) return;
       favorites = favorites.includes(activeGame.id) ? favorites.filter(x => x !== activeGame.id) : [...favorites, activeGame.id];
@@ -591,6 +628,7 @@
       renderGames();
     });
 
+    // Admin Controls
     const adminPanel = document.getElementById("adminPanel");
     const adminLoginModal = document.getElementById("adminLoginModal");
     const adminLoginError = document.getElementById("adminLoginError");
@@ -603,7 +641,6 @@
       }
       adminPanel.classList.toggle("hidden");
     });
-
     document.getElementById("cancelAdminLoginBtn").addEventListener("click", () => adminLoginModal.classList.add("hidden"));
     document.getElementById("closeAdminBtn").addEventListener("click", () => adminPanel.classList.add("hidden"));
 
@@ -624,23 +661,18 @@
     });
 
     document.getElementById("adminSignOutBtn").addEventListener("click", async () => {
-      if (window.nexoraFirebase?.adminSignOut) {
-        await window.nexoraFirebase.adminSignOut();
-      }
+      if (window.nexoraFirebase?.adminSignOut) await window.nexoraFirebase.adminSignOut();
       adminPanel.classList.add("hidden");
     });
 
     document.getElementById("saveAdminSettingsBtn").addEventListener("click", async () => {
-      if (!isAdminAuthenticated) {
-        adminLoginModal.classList.remove("hidden");
-        return;
-      }
+      if (!isAdminAuthenticated) { adminLoginModal.classList.remove("hidden"); return; }
       const siteName = document.getElementById("adminSiteName").value.trim() || "Nexora Arcade";
       const pinId = document.getElementById("adminPinGameId").value.trim();
       applyBranding(siteName);
       pinnedGameId = pinId;
       localStorage.setItem("nexora_pinned", pinnedGameId);
-      historyLog.unshift({ version: nextVersion(), date: new Date().toLocaleString(), note: `Updated branding/pin (${siteName})` });
+      historyLog.unshift({ version: nextVersion(), date: new Date().toLocaleString(), note: "Updated branding/pin (" + siteName + ")" });
       localStorage.setItem("nexora_history", JSON.stringify(historyLog));
       renderHistory();
       if (window.nexoraFirebase?.saveConfig) {
@@ -650,6 +682,21 @@
       renderGames();
     });
 
+    document.getElementById("saveAdsBtn").addEventListener("click", async () => {
+      if (!isAdminAuthenticated) { adminLoginModal.classList.remove("hidden"); return; }
+      const ads = {
+        nativeUrl: document.getElementById("adminNativeAdUrl").value.trim(),
+        socialBarUrl: document.getElementById("adminSocialBarUrl").value.trim(),
+        banner300Key: document.getElementById("adminBanner300Key").value.trim(),
+        banner300Src: document.getElementById("adminBanner300Src").value.trim()
+      };
+      applyAdConfig(ads);
+      if (window.nexoraFirebase?.saveConfig) {
+        await window.nexoraFirebase.saveConfig({ ads });
+      }
+    });
+
+    // Optional Player Login
     const authModal = document.getElementById("authModal");
     document.getElementById("authBtn").addEventListener("click", () => {
       if (currentUser) { currentUser = ""; localStorage.removeItem("nexora_user"); syncAuthUI(); }
@@ -694,7 +741,6 @@
       }
     }, (err) => console.warn("Firestore config listener:", err));
 
-    // Presence heartbeat for active users (requires Firestore rules allowing presence read/write)
     const visitorId = sessionStorage.getItem("nexora_vid") || ("v_" + Math.random().toString(36).slice(2, 10));
     sessionStorage.setItem("nexora_vid", visitorId);
     const presenceRef = doc(db, "presence", visitorId);
