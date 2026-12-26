@@ -18,10 +18,10 @@ tag($("pages").closest("footer"),"more");tag(main.querySelector("section:not(.he
 
 const css=document.createElement("style");
 css.textContent=`
-body{user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{min-height:100vh;background-attachment:fixed;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 main{padding:0 14px 96px;gap:14px}
 main>h1{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;font-size:20px;margin:0 -14px;padding:16px;background-color:#060811}
-main>h1{background:#060811;color:#fbbf24;animation:none}
+main>h1{background:#060811;color:#fbbf24;animation:none;box-shadow:0 0 0 100vmax #060811;clip-path:inset(0 -100vmax)}
 .grid{grid-template-columns:repeat(3,1fr);gap:8px}
 .card{font-size:12px;animation:none}.card::after{display:none}.th{height:80px;font-size:38px}
 #cats{flex-wrap:nowrap!important;overflow-x:auto}#cats button{flex:none;border-radius:99px}
