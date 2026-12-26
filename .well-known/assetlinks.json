@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.nexora.arcade",
+        "sha256_cert_fingerprints": ["3B:DB:0B:95:2C:22:D2:B4:8F:58:23:D7:64:A3:86:98:78:B4:10:51:A4:1D:B5:8E:D4:B1:9D:8D:9A:F1:E1:37"]
+      }
+    }]
