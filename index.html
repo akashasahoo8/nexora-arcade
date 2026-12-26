@@ -1,842 +1,268 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nexora Arcade — AI Gaming Portal | Founded by Satyavrat</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body {
-      background: radial-gradient(circle at 15% 10%, rgba(245, 158, 11, 0.14), transparent 36%),
-                  radial-gradient(circle at 85% 12%, rgba(244, 63, 94, 0.12), transparent 38%),
-                  radial-gradient(circle at 50% 90%, rgba(34, 211, 238, 0.08), transparent 42%),
-                  #060811;
-      font-family: Inter, system-ui, -apple-system, sans-serif;
-    }
-    .neon-card {
-      background: linear-gradient(180deg, rgba(17, 24, 39, 0.94), rgba(9, 13, 24, 0.98));
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .neon-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(251, 191, 36, 0.55);
-      box-shadow: 0 12px 28px -10px rgba(245, 158, 11, 0.22);
-    }
-  </style>
-</head>
-<body class="text-slate-100 min-h-screen flex flex-col">
-  <header class="sticky top-0 z-30 backdrop-blur-xl bg-slate-950/85 border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <div id="brandLogoBox" class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-rose-500 to-cyan-400 flex items-center justify-center font-black text-slate-950 shadow-lg shadow-amber-500/20">N</div>
-        <div>
-          <h1 id="brandTitle" class="font-extrabold tracking-tight text-lg leading-none">Nexora Arcade</h1>
-          <p class="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
-            <span>AI Gaming Arena</span>
-            <span>&bull;</span>
-            <span id="activeUsersBadge" class="text-cyan-300 font-semibold">1 Online</span>
-          </p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 flex-1 max-w-md">
-        <input id="searchInput" type="search" placeholder="Search 1,000+ games, genres, tags..."
-          class="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-white/10 text-sm focus:outline-none focus:border-amber-400" />
-      </div>
-
-      <div class="flex items-center gap-2">
-        <button id="adminToggleBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/10">
-          Admin <span id="versionBadge" class="ml-1 font-mono text-emerald-300">v0.5</span>
-        </button>
-        <span id="userBadge" class="text-xs px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Guest Mode</span>
-        <button id="authBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 hover:bg-amber-300">Login</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-7xl mx-auto w-full px-4 py-6 space-y-7 flex-1">
-    <section class="relative overflow-hidden rounded-3xl border border-amber-400/25 bg-gradient-to-r from-slate-900 via-indigo-950/70 to-rose-950/50 p-5 sm:p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
-      <div class="space-y-2 max-w-2xl">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/30">
-          <span>INSTANT PLAY</span>
-          <span>&bull;</span>
-          <span>NO DOWNLOAD</span>
-        </div>
-        <h2 class="text-2xl sm:text-4xl font-black tracking-tight">Drop In. Play Instant. Climb The Grid.</h2>
-        <p class="text-xs sm:text-sm text-slate-300">Phone ya PC pe bina login ke turant khelo, ya login karke favorites save karo. AI Saathi se controls, tips aur game picks pao.</p>
-      </div>
-      <div class="grid grid-cols-2 gap-3 shrink-0 w-full md:w-auto">
-        <div class="rounded-2xl bg-slate-950/75 border border-white/10 px-4 py-3">
-          <p class="text-[10px] uppercase tracking-wider text-slate-400">Active Players</p>
-          <p id="activeUsersStat" class="text-xl font-black text-cyan-300 font-mono">1</p>
-        </div>
-        <div class="rounded-2xl bg-slate-950/75 border border-white/10 px-4 py-3">
-          <p class="text-[10px] uppercase tracking-wider text-slate-400">Catalog Size</p>
-          <p id="catalogStat" class="text-xl font-black text-amber-300 font-mono">1,022</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="adminPanel" class="hidden rounded-2xl bg-slate-900/95 border border-amber-400/35 p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="font-extrabold text-sm uppercase tracking-wider text-amber-300">Admin Portal (Locked by Firebase Auth)</h2>
-          <p id="adminAuthStatus" class="text-[11px] text-emerald-300">Signed in</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="adminSignOutBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30">Admin Logout</button>
-          <button id="closeAdminBtn" type="button" class="text-xs text-slate-400 hover:text-white">Hide</button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <input id="adminSiteName" type="text" placeholder="Site Name (e.g. Nexora Arcade)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs" />
-        <input id="adminPinGameId" type="text" placeholder="Featured/Pinned Game ID (e.g. demo-pong)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs" />
-        <button id="saveAdminSettingsBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-400 text-slate-950 hover:bg-emerald-300">Save &amp; Log Version</button>
-      </div>
-
-      <div class="pt-3 border-t border-white/10 space-y-2">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">Adsterra Ad Slots (Live Sync)</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input id="adminNativeAdUrl" type="url" placeholder="Native Banner Script URL (https://...)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs" />
-          <input id="adminSocialBarUrl" type="url" placeholder="Social Bar Script URL (https://...)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs" />
-          <input id="adminBanner300Key" type="text" placeholder="300x250 Banner Key" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs" />
-          <input id="adminBanner300Src" type="url" placeholder="300x250 Banner Script URL" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-xs" />
-        </div>
-        <button id="saveAdsBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-400 text-slate-950 hover:bg-amber-300">Save Ad Slots Live</button>
-      </div>
-
-      <div class="pt-3 border-t border-white/10 space-y-2">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Update History</h3>
-        <div id="historyList" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
-      </div>
-    </section>
-
-    <section class="rounded-2xl bg-slate-900/75 border border-white/10 p-5">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div>
-          <span class="text-[11px] uppercase tracking-widest text-amber-400 font-bold">AI Engine</span>
-          <h2 class="text-lg font-extrabold">Recommended For You</h2>
-        </div>
-        <button id="shuffleAiBtn" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20">Refresh AI Picks</button>
-      </div>
-      <div id="aiPicksGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3"></div>
-    </section>
-
-    <div id="categoryBar" class="flex flex-wrap gap-2"></div>
-
-    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-      <span id="catalogCount">Loading catalog...</span>
-      <span id="syncStatus">Feed Sync: Auto (Starter + Feed Hook)</span>
-    </div>
-
-    <section id="gamesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4"></section>
-
-    <section id="adSlotsSection" class="rounded-2xl bg-slate-900/75 border border-white/10 p-4 sm:p-5 space-y-4">
-      <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400">
-        <span>Sponsored</span>
-        <span id="adStatusLabel">Ready for Adsterra Slots</span>
-      </div>
-      <div id="nativeAdMount" class="w-full min-h-[56px] rounded-xl bg-slate-950/70 border border-white/5 p-2 flex items-center justify-center text-xs text-slate-500">
-        Native Banner Slot (Configure in Admin)
-      </div>
-      <div class="flex flex-wrap items-center justify-center gap-4">
-        <div id="banner300Mount" class="w-[300px] h-[250px] rounded-xl bg-slate-950/70 border border-white/5 overflow-hidden flex items-center justify-center text-xs text-slate-500">
-          300x250 Banner Slot
-        </div>
-        <div id="socialBarMount" class="min-w-[260px] rounded-xl bg-slate-950/70 border border-white/5 px-4 py-3 text-[11px] text-slate-400 text-center">
-          Social Bar Slot (Active when configured)
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <button id="aiSaathiBtn" type="button"
-    class="fixed bottom-5 right-5 z-40 px-4 py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-amber-400 text-slate-950 font-extrabold text-xs shadow-2xl shadow-cyan-500/25 hover:scale-105 transition">
-    AI Saathi
-  </button>
-
-  <div id="aiSaathiModal" class="fixed inset-0 z-50 hidden bg-black/75 p-4 flex items-end sm:items-center justify-end">
-    <div class="w-full max-w-md bg-slate-900 border border-cyan-400/35 rounded-2xl overflow-hidden flex flex-col max-h-[82vh] shadow-2xl">
-      <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between bg-slate-950/70">
-        <div>
-          <h3 class="font-extrabold text-sm text-cyan-300">AI Saathi — Gaming Helper</h3>
-          <p class="text-[11px] text-slate-400">Controls, game picks, aur setup help</p>
-        </div>
-        <button id="closeAiSaathiBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs bg-white/10 hover:bg-white/20">Close</button>
-      </div>
-      <div id="aiChatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
-        <div class="p-3 rounded-xl bg-slate-800/80 border border-white/10 text-slate-200">
-          Namaste Satyavrat! Main <strong>AI Saathi</strong> hoon. Kisi bhi game ka naam, genre (Action, Racing, Puzzle), ya controls poochho — main turant suggest karunga.
-        </div>
-      </div>
-      <form id="aiChatForm" class="p-3 border-t border-white/10 flex gap-2 bg-slate-950/70">
-        <input id="aiChatInput" type="text" required placeholder="Ask for a game or tip..."
-          class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs focus:outline-none focus:border-cyan-400" />
-        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-400 text-slate-950">Send</button>
-      </form>
-    </div>
-  </div>
-
-  <div id="playerModal" class="fixed inset-0 z-50 hidden bg-black/90 p-3 sm:p-6 flex items-center justify-center">
-    <div class="w-full max-w-5xl bg-slate-900 border border-white/15 rounded-2xl overflow-hidden flex flex-col max-h-[92vh]">
-      <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <h3 id="playerTitle" class="font-bold text-sm sm:text-base truncate">Game</h3>
-          <p id="playerMeta" class="text-[11px] text-slate-400">Guest Play Enabled</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="favBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs bg-white/10 hover:bg-white/20">Save</button>
-          <button id="closePlayerBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs bg-rose-500/20 text-rose-300 hover:bg-rose-500/30">Close</button>
-        </div>
-      </div>
-      <div class="relative flex-1 min-h-[360px] bg-black">
-        <iframe id="gameIframe" class="w-full h-full min-h-[65vh]" src="" allow="autoplay; fullscreen; gamepad" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>
-      </div>
-    </div>
-  </div>
-
-  <div id="adminLoginModal" class="fixed inset-0 z-50 hidden bg-black/85 p-4 flex items-center justify-center">
-    <form id="adminLoginForm" class="w-full max-w-sm bg-slate-900 border border-amber-400/30 rounded-2xl p-5 space-y-3">
-      <h3 class="font-bold text-base text-amber-300">Admin Login (Firebase)</h3>
-      <p class="text-xs text-slate-400">Sirf aapke Firebase Authentication Email &amp; Password se Admin panel khulega.</p>
-      <input id="adminEmailInput" type="email" required placeholder="Admin Email" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-sm" />
-      <input id="adminPasswordInput" type="password" required placeholder="Password" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-sm" />
-      <p id="adminLoginError" class="text-xs text-rose-400 hidden"></p>
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" id="cancelAdminLoginBtn" class="px-3 py-2 rounded-xl text-xs bg-white/10">Cancel</button>
-        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-400 text-slate-950">Unlock Admin</button>
-      </div>
-    </form>
-  </div>
-
-  <div id="authModal" class="fixed inset-0 z-50 hidden bg-black/80 p-4 flex items-center justify-center">
-    <form id="authForm" class="w-full max-w-sm bg-slate-900 border border-white/15 rounded-2xl p-5 space-y-3">
-      <h3 class="font-bold text-base">Player Login (Optional)</h3>
-      <p class="text-xs text-slate-400">Bina login kiye bhi saare games chalenge. Login se favorites sync honge.</p>
-      <input id="playerNameInput" type="text" required placeholder="Your Gamer Tag (e.g. Satyavrat)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/10 text-sm" />
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" id="cancelAuthBtn" class="px-3 py-2 rounded-xl text-xs bg-white/10">Cancel</button>
-        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-400 text-slate-950">Continue</button>
-      </div>
-    </form>
-  </div>
-
-  <div id="infoModal" class="fixed inset-0 z-50 hidden bg-black/80 p-4 flex items-center justify-center">
-    <div class="w-full max-w-lg bg-slate-900 border border-white/15 rounded-2xl p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 id="infoModalTitle" class="font-bold text-base text-amber-300">Info</h3>
-        <button type="button" id="closeInfoModalBtn" class="px-2.5 py-1 rounded-lg text-xs bg-white/10">Close</button>
-      </div>
-      <div id="infoModalBody" class="text-xs text-slate-300 space-y-2 leading-relaxed"></div>
-    </div>
-  </div>
-
-  <footer class="border-t border-white/10 py-5 text-center text-xs text-slate-400">
-    <span id="footerBrand">Nexora Arcade</span> &bull; Founded by <span class="text-white font-semibold">Satyavrat</span> &bull; Works on Mobile &amp; PC
-    <div class="mt-2 flex flex-wrap items-center justify-center gap-3 text-[11px]">
-      <button type="button" data-info="about" class="info-link hover:text-amber-300">About Us</button>
-      <span>&bull;</span>
-      <button type="button" data-info="privacy" class="info-link hover:text-amber-300">Privacy Policy</button>
-      <span>&bull;</span>
-      <button type="button" data-info="terms" class="info-link hover:text-amber-300">Terms</button>
-      <span>&bull;</span>
-      <button type="button" data-info="contact" class="info-link hover:text-amber-300">Contact</button>
-    </div>
-  </footer>
-
-  <script>
-    const FEED_URL = "";
-    const CATEGORIES = ["All", "Action", "Arcade", "Racing", "Puzzle", "Sports", "Multiplayer"];
-    const THEME_COLORS = {
-      Action: ["#f43f5e", "#fb7185"],
-      Arcade: ["#f59e0b", "#fbbf24"],
-      Racing: ["#22d3ee", "#3b82f6"],
-      Puzzle: ["#a855f7", "#ec4899"],
-      Sports: ["#10b981", "#84cc16"],
-      Multiplayer: ["#6366f1", "#06b6d4"]
-    };
-
-    const INFO_PAGES = {
-      about: { title: "About Nexora Arcade", body: "<p><strong>Nexora Arcade</strong> is an AI-assisted HTML5 gaming portal founded by <strong>Satyavrat</strong>.</p><p>Play instant games on mobile or PC in Guest Mode or with optional login.</p>" },
-      privacy: { title: "Privacy Policy", body: "<p>Visitors can play games without creating an account. Ad networks (such as Adsterra or AdSense) may use cookies to serve relevant ads.</p>" },
-      terms: { title: "Terms of Use", body: "<p>All embedded partner games remain the property of their respective creators. Do not bypass ad-block or policy notices.</p>" },
-      contact: { title: "Contact Us", body: "<p>Founder: <strong>Satyavrat</strong></p><p>Email: <a href=\"mailto:asmusicproduction0@gmail.com\" class=\"text-cyan-300 underline\">asmusicproduction0@gmail.com</a></p>" }
-    };
-
-    function makeThumbDataUrl(title, category, idNum) {
-      const [c1, c2] = THEME_COLORS[category] || ["#f59e0b", "#f43f5e"];
-      const safeTitle = String(title).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-      const svg = [
-        '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300">',
-        '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">',
-        '<stop offset="0%" stop-color="#0b1120"/>',
-        '<stop offset="55%" stop-color="#111827"/>',
-        '<stop offset="100%" stop-color="' + c1 + '" stop-opacity="0.35"/>',
-        '</linearGradient></defs>',
-        '<rect width="480" height="300" fill="url(#g)"/>',
-        '<circle cx="410" cy="60" r="90" fill="' + c2 + '" fill-opacity="0.16"/>',
-        '<rect x="24" y="24" width="110" height="30" rx="15" fill="' + c1 + '" fill-opacity="0.22" stroke="' + c1 + '" stroke-opacity="0.6"/>',
-        '<text x="79" y="44" fill="#fff" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="middle">' + category + '</text>',
-        '<text x="24" y="172" fill="#fff" font-family="Arial,sans-serif" font-size="30" font-weight="900">' + safeTitle + '</text>',
-        '<text x="24" y="210" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="15">PLAY NOW &#8226; #' + idNum + '</text>',
-        '</svg>'
-      ].join("");
-      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-    }
-
-
-    const FEATURED_GAMES = [
-      { id: "classic-ludo", title: "Ludo Royale", category: "Multiplayer", plays: 9820, mode: "local", type: "ludo" },
-      { id: "classic-chess", title: "Chess Blitz", category: "Puzzle", plays: 8740, mode: "local", type: "chess" },
-      { id: "classic-cricket", title: "Super Over Cricket", category: "Sports", plays: 9150, mode: "local", type: "cricket" },
-      { id: "classic-balloon", title: "Balloon Shooter", category: "Arcade", plays: 7610, mode: "local", type: "balloon" },
-      { id: "classic-cycle", title: "Cycle Riding Rush", category: "Racing", plays: 6890, mode: "local", type: "cycle" },
-      { id: "classic-bike", title: "Bike Riding Turbo", category: "Racing", plays: 8420, mode: "local", type: "bike" },
-      { id: "classic-hill", title: "Hill Climbing Pro", category: "Racing", plays: 9540, mode: "local", type: "hill" },
-      { id: "classic-temple", title: "Temple Run Dash", category: "Action", plays: 9980, mode: "local", type: "temple" }
-    ];
-
-    const STARTER_GAMES = [
-      { id: "demo-pong", title: "Neon Reflex", category: "Arcade", plays: 940, thumb: makeThumbDataUrl("Neon Reflex", "Arcade", "01"), mode: "local", type: "reflex" },
-      { id: "demo-click", title: "Turbo Tap Arena", category: "Action", plays: 820, thumb: makeThumbDataUrl("Turbo Tap", "Action", "02"), mode: "local", type: "tap" }
-    ];
-
-    function buildCatalog() {
-      const list = [...FEATURED_GAMES, ...STARTER_GAMES];
-      const cats = CATEGORIES.slice(1);
-      for (let i = 1; i <= 1020; i++) {
-        const cat = cats[i % cats.length];
-        list.push({
-          id: "feed-" + i,
-          title: cat + " Quest #" + i,
-          category: cat,
-          plays: Math.floor(Math.random() * 5000) + 50,
-          thumb: makeThumbDataUrl(cat + " #" + i, cat, i),
-          embedUrl: "",
-          mode: "placeholder"
-        });
-      }
-      return list;
-    }
-
-    let catalog = [];
-    let activeCategory = "All";
-    let activeGame = null;
-    let pinnedGameId = localStorage.getItem("nexora_pinned") || "";
-    let currentUser = localStorage.getItem("nexora_user") || "";
-    let favorites = JSON.parse(localStorage.getItem("nexora_favs") || "[]");
-    let affinity = JSON.parse(localStorage.getItem("nexora_affinity") || "{}");
-    let historyLog = JSON.parse(localStorage.getItem("nexora_history") || "[]");
-    let isAdminAuthenticated = false;
-
-    if (!historyLog.length) {
-      historyLog = [
-        { version: "v0.1", date: new Date().toLocaleString(), note: "Initial Nexora Arcade launch" },
-        { version: "v0.2", date: new Date().toLocaleString(), note: "Added Firebase Email/Password Admin Lock" },
-        { version: "v0.3", date: new Date().toLocaleString(), note: "Added SVG game thumbnails, gaming theme, AI Saathi & active users counter" },
-        { version: "v0.4", date: new Date().toLocaleString(), note: "Clean build, Adsterra ad slots hook & policy modals" },
-        { version: "v0.5", date: new Date().toLocaleString(), note: "Added 8 classic & arcade games (Ludo, Chess, Cricket, Balloon Shooter, Cycle Riding, Bike Riding, Hill Climbing, Temple Run) + all-genre playable mini-games in one single index.html" }
-      ];
-      localStorage.setItem("nexora_history", JSON.stringify(historyLog));
-    }
-
-    function nextVersion() {
-      const last = historyLog[0]?.version || "v0.4";
-      const m = last.match(/v(\d+)\.(\d+)/);
-      return m ? ("v" + m[1] + "." + (Number(m[2]) + 1)) : "v0.4";
-    }
-
-    function renderHistory() {
-      document.getElementById("versionBadge").textContent = historyLog[0]?.version || "v0.4";
-      document.getElementById("historyList").innerHTML = historyLog.map(h =>
-        '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-slate-950/80 border border-white/10">' +
-          '<div><span class="font-mono text-emerald-300 font-bold">' + h.version + '</span> &mdash; <span>' + h.note + '</span></div>' +
-          '<span class="text-[10px] text-slate-400 shrink-0">' + h.date + '</span>' +
-        '</div>'
-      ).join("");
-    }
-
-    function applyBranding(name) {
-      const clean = (name || "Nexora Arcade").trim();
-      document.title = clean + " — AI Gaming Portal | Founded by Satyavrat";
-      document.getElementById("brandTitle").textContent = clean;
-      document.getElementById("footerBrand").textContent = clean;
-      document.getElementById("brandLogoBox").textContent = clean.charAt(0).toUpperCase() || "N";
-    }
-
-    function syncAuthUI() {
-      const badge = document.getElementById("userBadge");
-      const btn = document.getElementById("authBtn");
-      badge.textContent = currentUser ? ("Logged in: " + currentUser) : "Guest Mode";
-      btn.textContent = currentUser ? "Logout" : "Login";
-    }
-
-    function renderCategories() {
-      const bar = document.getElementById("categoryBar");
-      bar.innerHTML = CATEGORIES.map(cat =>
-        '<button type="button" data-cat="' + cat + '" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold border ' +
-        (cat === activeCategory ? "bg-amber-400 text-slate-950 border-amber-400" : "bg-slate-900 text-slate-300 border-white/10 hover:bg-white/10") +
-        '">' + cat + '</button>'
-      ).join("");
-      bar.querySelectorAll(".cat-btn").forEach(b => {
-        b.onclick = () => {
-          activeCategory = b.dataset.cat;
-          renderCategories();
-          renderGames();
-        };
-      });
-    }
-
-    function cardHTML(g, compact) {
-      const isFav = favorites.includes(g.id);
-      const isPin = g.id === pinnedGameId;
-      const badge = isPin ? "Pinned" : (isFav ? "Saved" : g.category);
-      return '<article data-id="' + g.id + '" class="game-card neon-card group cursor-pointer rounded-2xl overflow-hidden flex flex-col">' +
-        '<div class="aspect-[16/10] bg-slate-950 overflow-hidden relative">' +
-          '<img src="' + g.thumb + '" alt="' + g.title + '" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition" />' +
-          '<span class="absolute top-2 right-2 text-[10px] px-2 py-0.5 rounded-full bg-black/75 text-amber-300 border border-white/10">' + badge + '</span>' +
-        '</div>' +
-        '<div class="p-2.5 flex-1 flex flex-col justify-between">' +
-          '<h3 class="font-bold ' + (compact ? "text-xs" : "text-sm") + ' truncate">' + g.title + '</h3>' +
-          '<p class="text-[10px] text-slate-400 mt-0.5">' + g.plays.toLocaleString() + ' plays</p>' +
-        '</div>' +
-      '</article>';
-    }
-
-    function renderAiPicks() {
-      const ranked = [...catalog].sort((a, b) =>
-        ((b.id === pinnedGameId ? 1e9 : 0) + (affinity[b.category] || 0) * 1000 + b.plays) -
-        ((a.id === pinnedGameId ? 1e9 : 0) + (affinity[a.category] || 0) * 1000 + a.plays)
-      );
-      const grid = document.getElementById("aiPicksGrid");
-      grid.innerHTML = ranked.slice(0, 6).map(g => cardHTML(g, true)).join("");
-      grid.querySelectorAll(".game-card").forEach(c => { c.onclick = () => openGame(c.dataset.id); });
-    }
-
-    function renderGames() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const filtered = catalog.filter(g =>
-        (activeCategory === "All" || g.category === activeCategory) &&
-        (!q || g.title.toLowerCase().includes(q) || g.category.toLowerCase().includes(q))
-      );
-      document.getElementById("catalogCount").textContent = "Showing " + filtered.length.toLocaleString() + " of " + catalog.length.toLocaleString() + " games";
-      document.getElementById("catalogStat").textContent = catalog.length.toLocaleString();
-      const grid = document.getElementById("gamesGrid");
-      grid.innerHTML = filtered.slice(0, 120).map(g => cardHTML(g, false)).join("");
-      grid.querySelectorAll(".game-card").forEach(c => { c.onclick = () => openGame(c.dataset.id); });
-    }
-
-    function buildLocalGameSrc(type) {
-      const wrap = (title, bodyHtml, scriptHtml) => {
-        const html = [
-          '<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1.0">',
-          '<style>*{box-sizing:border-box}body{margin:0;background:#050814;color:#f8fafc;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:12px;gap:10px}',
-          '.hud{display:flex;gap:12px;align-items:center;font-size:13px;font-weight:700;color:#fbbf24}',
-          'button.act{padding:10px 16px;border-radius:10px;border:0;font-weight:800;cursor:pointer;background:#fbbf24;color:#050814}',
-          'canvas{background:#0b1224;border:1px solid rgba(255,255,255,.15);border-radius:14px;max-width:100%;touch-action:none}</style></head><body>',
-          '<div class="hud"><span>' + title + '</span><span id="status">Ready</span></div>',
-          bodyHtml,
-          '<script>' + (scriptHtml || '') + '<\/script></body></html>'
-        ].join('');
-        return 'data:text/html;charset=utf-8,' + encodeURIComponent(html);
-      };
-
-      if (type === 'ludo') {
-        return wrap('Ludo Royale',
-          '<div style="display:grid;grid-template-columns:repeat(4,54px);gap:6px" id="board"></div><button class="act" id="rollBtn">Roll Dice</button>',
-          'var pos=[0,0],turn=0,b=document.getElementById("board"),st=document.getElementById("status");' +
-          'function draw(){b.innerHTML="";for(var i=0;i<16;i++){var p=pos[0]===i?"P1":(pos[1]===i?"P2":"");b.innerHTML+="<div style=\\"height:54px;border-radius:10px;background:"+(i%2?"#1e293b":"#0f172a")+";display:grid;place-items:center;font-weight:800;border:1px solid #334155\\">"+(p||(i+1))+"</div>";}}' +
-          'draw();document.getElementById("rollBtn").onclick=function(){var d=Math.floor(Math.random()*6)+1;pos[turn]=(pos[turn]+d)%16;st.textContent="P"+(turn+1)+" rolled "+d;if(pos[turn]===15)st.textContent="P"+(turn+1)+" Wins!";turn=1-turn;draw();};'
-        );
-      }
-
-      if (type === 'chess') {
-        return wrap('Chess Blitz',
-          '<div id="chessBoard" style="display:grid;grid-template-columns:repeat(8,42px);border:2px solid #fbbf24;border-radius:8px;overflow:hidden"></div><button class="act" id="resetChess">Reset Board</button>',
-          'var start=["♜","♞","♝","♛","♚","♝","♞","♜","♟","♟","♟","♟","♟","♟","♟","♟","","","","","","","", "","","","","","","","", "","","","","","","","", "♙","♙","♙","♙","♙","♙","♙","♙","♖","♘","♗","♕","♔","♗","♘","♖"];' +
-          'var board=start.slice(),sel=-1,turn="W",el=document.getElementById("chessBoard"),st=document.getElementById("status");' +
-          'function render(){el.innerHTML="";board.forEach(function(pc,idx){var dark=((Math.floor(idx/8)+(idx%8))%2)===1;var d=document.createElement("div");d.style.cssText="width:42px;height:42px;display:grid;place-items:center;font-size:24px;cursor:pointer;background:"+(sel===idx?"#f59e0b":(dark?"#334155":"#cbd5e1"))+";color:#050814";d.textContent=pc;d.onclick=function(){if(sel===-1&&pc){sel=idx;render();}else if(sel!==-1){if(sel!==idx){board[idx]=board[sel];board[sel]="";turn=turn==="W"?"B":"W";st.textContent="Turn: "+turn;}sel=-1;render();}};el.appendChild(d);});}' +
-          'render();document.getElementById("resetChess").onclick=function(){board=start.slice();sel=-1;turn="W";st.textContent="Turn: W";render();};'
-        );
-      }
-
-      if (type === 'cricket') {
-        return wrap('Super Over Cricket',
-          '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="act" data-r="1">Single (1)</button><button class="act" data-r="4">Boundary (4)</button><button class="act" data-r="6">SIX (6)</button></div>',
-          'var runs=0,balls=0,st=document.getElementById("status");document.querySelectorAll("[data-r]").forEach(function(btn){btn.onclick=function(){if(balls>=6){runs=0;balls=0;}var r=+btn.dataset.r;var out=Math.random()<0.18;balls++;if(out){st.textContent="OUT! Final: "+runs+"/"+(balls)+" balls";}else{runs+=r;st.textContent="Score: "+runs+" ("+balls+"/6)";}};});'
-        );
-      }
-
-      if (type === 'balloon') {
-        return wrap('Balloon Shooter',
-          '<canvas id="c" width="420" height="300"></canvas>',
-          'var c=document.getElementById("c"),ctx=c.getContext("2d"),score=0,st=document.getElementById("status");' +
-          'var balloons=[];for(var i=0;i<7;i++)balloons.push({x:40+i*52,y:260+Math.random()*60,r:20,v:1.2+Math.random()*1.5,col:["#f43f5e","#fbbf24","#22d3ee","#a855f7"][i%4]});' +
-          'c.onclick=function(e){var rect=c.getBoundingClientRect();var mx=(e.clientX-rect.left)*(c.width/rect.width);var my=(e.clientY-rect.top)*(c.height/rect.height);balloons.forEach(function(b){if(Math.hypot(mx-b.x,my-b.y)<b.r+8){score++;b.y=310;st.textContent="Popped: "+score;}});};' +
-          'function loop(){ctx.clearRect(0,0,c.width,c.height);balloons.forEach(function(b){b.y-=b.v;if(b.y<-25){b.y=315;b.x=30+Math.random()*(c.width-60);}ctx.fillStyle=b.col;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,Math.PI*2);ctx.fill();});requestAnimationFrame(loop);}loop();'
-        );
-      }
-
-      if (type === 'cycle' || type === 'bike' || type === 'hill') {
-        var accent = type === 'bike' ? '#f43f5e' : (type === 'hill' ? '#10b981' : '#22d3ee');
-        return wrap(type === 'bike' ? 'Bike Riding Turbo' : (type === 'hill' ? 'Hill Climbing Pro' : 'Cycle Riding Rush'),
-          '<canvas id="c" width="440" height="260"></canvas><div style="display:flex;gap:10px"><button class="act" id="up">Jump / Climb</button><button class="act" id="boost">Boost</button></div>',
-          'var c=document.getElementById("c"),ctx=c.getContext("2d"),y=190,vy=0,dist=0,boost=1,st=document.getElementById("status");' +
-          'document.getElementById("up").onclick=function(){if(y>=188)vy=-9.5;};document.getElementById("boost").onmousedown=function(){boost=2.4;};document.getElementById("boost").onmouseup=function(){boost=1;};' +
-          'function loop(){ctx.clearRect(0,0,c.width,c.height);dist+=2.5*boost;var hillY=195+Math.sin(dist*0.03)*22;vy+=0.45;y+=vy;if(y>hillY){y=hillY;vy=0;}' +
-          'ctx.strokeStyle="#475569";ctx.beginPath();for(var x=0;x<c.width;x+=10){var hy=195+Math.sin((dist+x)*0.03)*22;if(x===0)ctx.moveTo(x,hy);else ctx.lineTo(x,hy);}ctx.stroke();' +
-          'ctx.fillStyle="'+accent+'";ctx.beginPath();ctx.arc(90,y-14,14,0,Math.PI*2);ctx.fill();st.textContent="Distance: "+Math.floor(dist)+"m";requestAnimationFrame(loop);}loop();'
-        );
-      }
-
-      if (type === 'temple') {
-        return wrap('Temple Run Dash',
-          '<canvas id="c" width="380" height="280"></canvas><div style="display:flex;gap:10px"><button class="act" id="L">Left</button><button class="act" id="R">Right</button></div>',
-          'var c=document.getElementById("c"),ctx=c.getContext("2d"),lane=1,score=0,obs=[];var lanes=[85,190,295],st=document.getElementById("status");' +
-          'document.getElementById("L").onclick=function(){lane=Math.max(0,lane-1);};document.getElementById("R").onclick=function(){lane=Math.min(2,lane+1);};' +
-          'setInterval(function(){obs.push({l:Math.floor(Math.random()*3),y:-20});},950);' +
-          'function loop(){ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="#1e293b";ctx.fillRect(45,0,290,280);' +
-          'ctx.fillStyle="#fbbf24";ctx.fillRect(lanes[lane]-18,225,36,36);' +
-          'for(var i=obs.length-1;i>=0;i--){obs[i].y+=4.2;ctx.fillStyle="#ef4444";ctx.fillRect(lanes[obs[i].l]-18,obs[i].y,36,24);if(obs[i].y>205&&obs[i].y<255&&obs[i].l===lane){score=0;st.textContent="Hit! Reset";obs.splice(i,1);continue;}if(obs[i].y>290){score++;st.textContent="Score: "+score;obs.splice(i,1);}}requestAnimationFrame(loop);}loop();'
-        );
-      }
-
-      if (type === 'tap') {
-        return wrap('Turbo Tap Arena',
-          '<p id="s" style="font-size:46px;color:#fbbf24;margin:6px">0</p><button class="act" id="tapBtn">TAP!</button>',
-          'var s=0;document.getElementById("tapBtn").onclick=function(){s++;document.getElementById("s").textContent=s;document.getElementById("status").textContent="Taps: "+s;};'
-        );
-      }
-
-      return wrap('Neon Reflex',
-        '<canvas id="c" width="360" height="240"></canvas>',
-        'var c=document.getElementById("c"),ctx=c.getContext("2d"),orb={x:180,y:120,r:24},score=0,st=document.getElementById("status");' +
-        'c.onclick=function(e){var r=c.getBoundingClientRect();var mx=(e.clientX-r.left)*(c.width/r.width);var my=(e.clientY-r.top)*(c.height/r.height);if(Math.hypot(mx-orb.x,my-orb.y)<orb.r+8){score++;orb.x=40+Math.random()*280;orb.y=40+Math.random()*160;st.textContent="Score: "+score;}};' +
-        'function loop(){ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="#fbbf24";ctx.beginPath();ctx.arc(orb.x,orb.y,orb.r,0,Math.PI*2);ctx.fill();requestAnimationFrame(loop);}loop();'
-      );
-    }
-
-    function openGame(id) {
-      const g = catalog.find(x => x.id === id);
-      if (!g) return;
-      activeGame = g;
-      affinity[g.category] = (affinity[g.category] || 0) + 1;
-      localStorage.setItem("nexora_affinity", JSON.stringify(affinity));
-      document.getElementById("playerTitle").textContent = g.title;
-      document.getElementById("playerMeta").textContent = g.category + " • " + (currentUser ? "Synced Profile" : "Guest Mode");
-      document.getElementById("favBtn").textContent = favorites.includes(g.id) ? "Saved" : "Save";
-      const iframe = document.getElementById("gameIframe");
-      if (g.embedUrl) {
-        iframe.src = g.embedUrl;
-      } else if (g.mode === "local") {
-        iframe.src = buildLocalGameSrc(g.type);
-      } else {
-        const map = { Racing: 'hill', Sports: 'cricket', Puzzle: 'chess', Action: 'temple', Multiplayer: 'ludo', Arcade: 'balloon' };
-        iframe.src = buildLocalGameSrc(map[g.category] || 'reflex');
-      }
-      document.getElementById("playerModal").classList.remove("hidden");
-      renderAiPicks();
-    }
-
-    function applyAdConfig(ads) {
-      if (!ads) return;
-      const status = document.getElementById("adStatusLabel");
-      const nativeMount = document.getElementById("nativeAdMount");
-      const bannerMount = document.getElementById("banner300Mount");
-      const socialMount = document.getElementById("socialBarMount");
-      if (ads.nativeUrl && nativeMount) {
-        nativeMount.innerHTML = "";
-        const s = document.createElement("script");
-        s.async = true; s.dataset.cfasync = "false"; s.src = ads.nativeUrl;
-        nativeMount.appendChild(s);
-      }
-      if (ads.banner300Key && ads.banner300Src && bannerMount) {
-        bannerMount.innerHTML = "";
-        const cfg = document.createElement("script");
-        cfg.textContent = 'atOptions = { key: "' + ads.banner300Key + '", format: "iframe", height: 250, width: 300, params: {} };';
-        const s = document.createElement("script");
-        s.dataset.cfasync = "false"; s.src = ads.banner300Src;
-        bannerMount.appendChild(cfg);
-        bannerMount.appendChild(s);
-      }
-      if (ads.socialBarUrl && socialMount) {
-        socialMount.innerHTML = "";
-        const s = document.createElement("script");
-        s.dataset.cfasync = "false"; s.src = ads.socialBarUrl;
-        socialMount.appendChild(s);
-      }
-      if (status && (ads.nativeUrl || ads.banner300Src || ads.socialBarUrl)) {
-        status.textContent = "Adsterra Slots Active";
-      }
-      const nInp = document.getElementById("adminNativeAdUrl");
-      const sInp = document.getElementById("adminSocialBarUrl");
-      const kInp = document.getElementById("adminBanner300Key");
-      const bInp = document.getElementById("adminBanner300Src");
-      if (nInp) nInp.value = ads.nativeUrl || "";
-      if (sInp) sInp.value = ads.socialBarUrl || "";
-      if (kInp) kInp.value = ads.banner300Key || "";
-      if (bInp) bInp.value = ads.banner300Src || "";
-    }
-
-    window.onLiveGamingConfig = function(cfg) {
-      if (!cfg) return;
-      if (cfg.siteName) {
-        applyBranding(cfg.siteName);
-        document.getElementById("adminSiteName").value = cfg.siteName;
-      }
-      if (typeof cfg.pinnedGameId === "string") {
-        pinnedGameId = cfg.pinnedGameId;
-        localStorage.setItem("nexora_pinned", pinnedGameId);
-        document.getElementById("adminPinGameId").value = pinnedGameId;
-      }
-      if (Array.isArray(cfg.historyLog) && cfg.historyLog.length) {
-        historyLog = cfg.historyLog;
-        localStorage.setItem("nexora_history", JSON.stringify(historyLog));
-        renderHistory();
-      }
-      if (cfg.ads) applyAdConfig(cfg.ads);
-      document.getElementById("syncStatus").textContent = "Feed Sync: Live (Firestore)";
-      renderAiPicks();
-      renderGames();
-    };
-
-    window.onActiveUsersUpdate = function(count) {
-      const safe = Math.max(1, Number(count) || 1);
-      document.getElementById("activeUsersBadge").textContent = safe + " Online";
-      document.getElementById("activeUsersStat").textContent = safe.toLocaleString();
-    };
-
-    window.onAdminAuthChange = function(user) {
-      isAdminAuthenticated = Boolean(user);
-      const panel = document.getElementById("adminPanel");
-      const status = document.getElementById("adminAuthStatus");
-      if (isAdminAuthenticated) {
-        status.textContent = "Signed in as " + user.email;
-      } else {
-        panel.classList.add("hidden");
-      }
-    };
-
-    async function init() {
-      syncAuthUI();
-      renderHistory();
-      renderCategories();
-      catalog = buildCatalog();
-      if (FEED_URL) {
-        try {
-          const res = await fetch(FEED_URL);
-          const data = await res.json();
-          if (Array.isArray(data) && data.length) {
-            catalog = data.map((item, idx) => ({
-              id: item.id || ("ext-" + idx),
-              title: item.title || "Untitled Game",
-              category: item.category || "Arcade",
-              plays: Number(item.plays || 100),
-              thumb: item.thumb || item.image || makeThumbDataUrl(item.title || "Game", item.category || "Arcade", idx + 1),
-              embedUrl: item.url || item.embed_url || ""
-            }));
-          }
-        } catch (e) {}
-      }
-      renderAiPicks();
-      renderGames();
-    }
-
-    document.querySelectorAll(".info-link").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const item = INFO_PAGES[btn.dataset.info];
-        if (!item) return;
-        document.getElementById("infoModalTitle").textContent = item.title;
-        document.getElementById("infoModalBody").innerHTML = item.body;
-        document.getElementById("infoModal").classList.remove("hidden");
-      });
-    });
-    document.getElementById("closeInfoModalBtn").addEventListener("click", () => {
-      document.getElementById("infoModal").classList.add("hidden");
-    });
-
-    const aiModal = document.getElementById("aiSaathiModal");
-    document.getElementById("aiSaathiBtn").addEventListener("click", () => aiModal.classList.remove("hidden"));
-    document.getElementById("closeAiSaathiBtn").addEventListener("click", () => aiModal.classList.add("hidden"));
-    document.getElementById("aiChatForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const inp = document.getElementById("aiChatInput");
-      const box = document.getElementById("aiChatMessages");
-      const q = inp.value.trim();
-      if (!q) return;
-      box.innerHTML += '<div class="p-2.5 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-100 ml-8">' + q.replace(/</g, "&lt;") + '</div>';
-      const ql = q.toLowerCase();
-      let reply = "Try <strong>Neon Reflex</strong> ya <strong>Turbo Tap Arena</strong> for instant guest play. Category filter se Action, Racing, ya Puzzle explore karo.";
-      if (ql.includes("racing")) reply = "Racing lovers ke liye <strong>Racing Quest</strong> filter try karo — WASD / Arrow keys ya touch se best chalte hain.";
-      else if (ql.includes("puzzle")) reply = "Brain break ke liye <strong>Puzzle Quest</strong> filter open karo aur koi bhi card tap karke turant khelo.";
-      else if (ql.includes("login") || ql.includes("guest")) reply = "Bina login ke <strong>Guest Mode</strong> mein saare games chalte hain. Login sirf favorites sync ke liye optional hai.";
-      box.innerHTML += '<div class="p-3 rounded-xl bg-slate-800/90 border border-white/10 text-slate-200 mr-6">' + reply + '</div>';
-      inp.value = "";
-      box.scrollTop = box.scrollHeight;
-    });
-
-    document.getElementById("searchInput").addEventListener("input", renderGames);
-    document.getElementById("shuffleAiBtn").addEventListener("click", () => { catalog.sort(() => Math.random() - 0.5); renderAiPicks(); });
-    document.getElementById("closePlayerBtn").addEventListener("click", () => {
-      document.getElementById("gameIframe").src = "";
-      document.getElementById("playerModal").classList.add("hidden");
-    });
-    document.getElementById("favBtn").addEventListener("click", () => {
-      if (!activeGame) return;
-      favorites = favorites.includes(activeGame.id) ? favorites.filter(x => x !== activeGame.id) : [...favorites, activeGame.id];
-      localStorage.setItem("nexora_favs", JSON.stringify(favorites));
-      document.getElementById("favBtn").textContent = favorites.includes(activeGame.id) ? "Saved" : "Save";
-      renderGames();
-    });
-
-    const adminPanel = document.getElementById("adminPanel");
-    const adminLoginModal = document.getElementById("adminLoginModal");
-    const adminLoginError = document.getElementById("adminLoginError");
-
-    document.getElementById("adminToggleBtn").addEventListener("click", () => {
-      if (!isAdminAuthenticated) {
-        adminLoginError.classList.add("hidden");
-        adminLoginModal.classList.remove("hidden");
-        return;
-      }
-      adminPanel.classList.toggle("hidden");
-    });
-    document.getElementById("cancelAdminLoginBtn").addEventListener("click", () => adminLoginModal.classList.add("hidden"));
-    document.getElementById("closeAdminBtn").addEventListener("click", () => adminPanel.classList.add("hidden"));
-
-    document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("adminEmailInput").value.trim();
-      const password = document.getElementById("adminPasswordInput").value;
-      adminLoginError.classList.add("hidden");
-      try {
-        if (!window.nexoraFirebase?.adminSignIn) throw new Error("Firebase Auth not ready");
-        await window.nexoraFirebase.adminSignIn(email, password);
-        adminLoginModal.classList.add("hidden");
-        adminPanel.classList.remove("hidden");
-      } catch (err) {
-        adminLoginError.textContent = err?.message || "Invalid admin credentials.";
-        adminLoginError.classList.remove("hidden");
-      }
-    });
-
-    document.getElementById("adminSignOutBtn").addEventListener("click", async () => {
-      if (window.nexoraFirebase?.adminSignOut) await window.nexoraFirebase.adminSignOut();
-      adminPanel.classList.add("hidden");
-    });
-
-    document.getElementById("saveAdminSettingsBtn").addEventListener("click", async () => {
-      if (!isAdminAuthenticated) { adminLoginModal.classList.remove("hidden"); return; }
-      const siteName = document.getElementById("adminSiteName").value.trim() || "Nexora Arcade";
-      const pinId = document.getElementById("adminPinGameId").value.trim();
-      applyBranding(siteName);
-      pinnedGameId = pinId;
-      localStorage.setItem("nexora_pinned", pinnedGameId);
-      historyLog.unshift({ version: nextVersion(), date: new Date().toLocaleString(), note: "Updated branding/pin (" + siteName + ")" });
-      localStorage.setItem("nexora_history", JSON.stringify(historyLog));
-      renderHistory();
-      if (window.nexoraFirebase?.saveConfig) {
-        await window.nexoraFirebase.saveConfig({ siteName, pinnedGameId: pinId, historyLog });
-      }
-      renderAiPicks();
-      renderGames();
-    });
-
-    document.getElementById("saveAdsBtn").addEventListener("click", async () => {
-      if (!isAdminAuthenticated) { adminLoginModal.classList.remove("hidden"); return; }
-      const ads = {
-        nativeUrl: document.getElementById("adminNativeAdUrl").value.trim(),
-        socialBarUrl: document.getElementById("adminSocialBarUrl").value.trim(),
-        banner300Key: document.getElementById("adminBanner300Key").value.trim(),
-        banner300Src: document.getElementById("adminBanner300Src").value.trim()
-      };
-      applyAdConfig(ads);
-      if (window.nexoraFirebase?.saveConfig) {
-        await window.nexoraFirebase.saveConfig({ ads });
-      }
-    });
-
-    const authModal = document.getElementById("authModal");
-    document.getElementById("authBtn").addEventListener("click", () => {
-      if (currentUser) { currentUser = ""; localStorage.removeItem("nexora_user"); syncAuthUI(); }
-      else { authModal.classList.remove("hidden"); }
-    });
-    document.getElementById("cancelAuthBtn").addEventListener("click", () => authModal.classList.add("hidden"));
-    document.getElementById("authForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      currentUser = document.getElementById("playerNameInput").value.trim();
-      localStorage.setItem("nexora_user", currentUser);
-      authModal.classList.add("hidden");
-      syncAuthUI();
-    });
-
-    init();
-  </script>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import { getFirestore, collection, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyD1DAZvdIXpqzWw1VLC5eJDKg67D03djnc",
-      authDomain: "nexora-arcade-a9f1d.firebaseapp.com",
-      projectId: "nexora-arcade-a9f1d",
-      storageBucket: "nexora-arcade-a9f1d.firebasestorage.app",
-      messagingSenderId: "159956707647",
-      appId: "1:159956707647:web:b1c2c61499a96636bbc50a",
-      measurementId: "G-C3BJ0KME40"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const auth = getAuth(app);
-    const cfgRef = doc(db, "settings", "gamingPortal");
-
-    onSnapshot(cfgRef, (snap) => {
-      if (snap.exists() && typeof window.onLiveGamingConfig === "function") {
-        window.onLiveGamingConfig(snap.data());
-      }
-    }, (err) => console.warn("Firestore config listener:", err));
-
-    const visitorId = sessionStorage.getItem("nexora_vid") || ("v_" + Math.random().toString(36).slice(2, 10));
-    sessionStorage.setItem("nexora_vid", visitorId);
-    const presenceRef = doc(db, "presence", visitorId);
-
-    const beat = () => setDoc(presenceRef, { lastSeen: Date.now() }, { merge: true }).catch(() => {});
-    beat();
-    setInterval(beat, 30000);
-
-    onSnapshot(collection(db, "presence"), (snap) => {
-      const cutoff = Date.now() - 90000;
-      let active = 0;
-      snap.forEach((d) => {
-        if ((d.data()?.lastSeen || 0) >= cutoff) active += 1;
-      });
-      if (typeof window.onActiveUsersUpdate === "function") {
-        window.onActiveUsersUpdate(active || 1);
-      }
-    }, () => {
-      if (typeof window.onActiveUsersUpdate === "function") window.onActiveUsersUpdate(1);
-    });
-
-    onAuthStateChanged(auth, (user) => {
-      if (typeof window.onAdminAuthChange === "function") {
-        window.onAdminAuthChange(user);
-      }
-    });
-
-    window.nexoraFirebase = {
-      saveConfig: (data) => {
-        if (!auth.currentUser) return Promise.reject(new Error("Admin sign-in required"));
-        return setDoc(cfgRef, data, { merge: true });
-      },
-      adminSignIn: (email, password) => signInWithEmailAndPassword(auth, email, password),
-      adminSignOut: () => signOut(auth)
-    };
-  </script>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nexora Arcade</title>
+<meta name="claude:search" content="Nexora Arcade is a small dark-themed games portal. Play animated canvas games such as balloon popping, lane running, hill racing, cricket batting and a reflex target game, or open YouTube Playables links.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:#060811;color:#f1f5f9;font-family:system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:16px;display:grid;gap:16px}
+h1,h2{margin:0}
+.hero{padding:22px;border-radius:20px;background:linear-gradient(120deg,#111827,#312e81,#831843,#111827);background-size:300%;animation:bg 9s ease infinite}
+@keyframes bg{50%{background-position:100%}}
+@keyframes bob{50%{transform:translateY(-8px) rotate(6deg)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.card{border:1px solid #ffffff1a;border-radius:16px;overflow:hidden;background:#111827;color:inherit;text-decoration:none;text-align:left;padding:0;cursor:pointer;font:700 14px system-ui;transition:transform .2s}
+.card:hover{transform:translateY(-4px);border-color:#fbbf24}
+.th{height:96px;display:grid;place-items:center;font-size:46px}
+.th span{animation:bob 2s ease-in-out infinite}
+.card p{margin:0;padding:10px}
+.ad{margin:auto;max-width:100%;border:0;display:grid;place-items:center;color:#94a3b8;font-size:12px;outline:1px dashed #475569}
+#play{position:fixed;inset:0;background:#000e;display:none;place-content:center;justify-items:center;gap:8px;padding:8px}
+canvas{width:min(94vw,360px,50vh);aspect-ratio:3/4;border-radius:14px;touch-action:none}
+button.b{border:0;border-radius:10px;padding:10px 20px;font-weight:800;background:#fbbf24;color:#060811}
+body{background:radial-gradient(circle at 15% 0,#f59e0b26,transparent 40%),radial-gradient(circle at 90% 30%,#8b5cf626,transparent 40%),#060811}
+main>h1{background:linear-gradient(90deg,#fbbf24,#f43f5e,#22d3ee,#fbbf24);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
+@keyframes flow{to{background-position:300%}}
+.card{position:relative;animation:rise .6s cubic-bezier(.2,.8,.2,1) backwards;transition:translate .25s,scale .25s,box-shadow .25s}
+.card:hover{translate:0 -4px;scale:1.03;box-shadow:0 14px 30px -8px #f59e0b66}
+.card:active{scale:.96}
+.card:nth-child(2n){animation-delay:.08s}.card:nth-child(3n){animation-delay:.16s}
+@keyframes rise{from{opacity:0;transform:translateY(30px) scale(.9)}}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#ffffff30 50%,transparent 60%);transform:translateX(-120%);animation:shine 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes shine{60%,100%{transform:translateX(120%)}}
+#play canvas{animation:zoom .4s cubic-bezier(.2,1.4,.4,1);box-shadow:0 0 50px -10px #8b5cf6}
+@keyframes zoom{from{opacity:0;transform:scale(.7)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<main>
+<h1>🕹️ Nexora Arcade</h1>
+<section class="hero"><h2>Drop In. Play Instant.</h2><p>No download, no login.</p></section>
+<div id="adTop"></div>
+<div id="daily" style="padding:12px;border-radius:14px;background:linear-gradient(90deg,#78350f,#831843);font-weight:700"></div>
+<input id="q" type="search" placeholder="🔍 Game search karein..." style="padding:12px;border-radius:12px;border:1px solid #334155;background:#111827;color:#fff;font-size:16px">
+<div id="cats" style="display:flex;flex-wrap:wrap;gap:8px"></div><div id="local" style="display:grid;gap:12px"></div>
+<h2>YouTube Playables</h2><div class="grid" id="yt"></div>
+<div id="adBottom"></div>
+<footer style="text-align:center;color:#94a3b8;font-size:12px"><div id="pages" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:8px"></div>Nexora Arcade • Founded by Satyavrat<br><a style="color:#22d3ee" href="mailto:asmusicproduction0@gmail.com">asmusicproduction0@gmail.com</a></footer>
+</main>
+<div id="info" style="position:fixed;inset:0;background:#000d;display:none;place-content:center;padding:20px;z-index:5"><div style="max-width:440px;background:#111827;padding:20px;border-radius:16px;line-height:1.6"><h2 id="infoT"></h2><p id="infoB"></p><button class="b" id="infoX">Close</button></div></div>
+<div id="play"><b id="name"></b><canvas id="c" width="360" height="480"></canvas><button class="b" id="close">Close</button><div style="display:flex;gap:8px"><button class="b" id="pause">⏸ Pause</button><button class="b" id="mute">🔊</button></div><div id="adPlay" style="margin-top:14px"></div><div id="adSide" style="position:absolute;right:12px;top:calc(50% - 300px)"></div></div>
+<script>
+// Adsterra: key aur script URL yahan daalein
+const ADS={adTop:{key:"",src:"",w:320,h:50},adBottom:{key:"",src:"",w:300,h:250},adPlay:{key:"",src:"",w:320,h:50},adSide:{key:"",src:"",w:160,h:600}};
+function makeAd(id){const a=ADS[id],on=a.key&&a.src,el=document.createElement(on?"iframe":"div");el.className="ad";el.style.width=a.w+"px";el.style.height=a.h+"px";
+if(on){el.scrolling="no";el.srcdoc='<body style="margin:0"><script>atOptions={key:"'+a.key+'",format:"iframe",height:'+a.h+',width:'+a.w+',params:{}}<\/script><script src="'+a.src+'"><\/script>';}else el.textContent="Ad space "+a.w+"×"+a.h;
+document.getElementById(id).replaceChildren(el);}
+makeAd("adTop");makeAd("adBottom");
+
+const $=id=>document.getElementById(id),cv=$("c"),x=cv.getContext("2d"),R=Math.random;
+let g,score,over,raf,last,parts=[],best=0;
+const em=(e,px,py,s)=>{x.font=s+"px system-ui";x.textAlign="center";x.textBaseline="middle";x.fillStyle="#fff";x.fillText(e,px,py);};
+const box=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+const circle=(c,a,b,r)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill();};
+const get=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let mute=get("nxmute",false),ac,paused=false;
+const beep=(f,len=.08,delay=0)=>{if(mute)return;try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+delay;o.type="triangle";o.frequency.value=f;v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+len);}catch(e){}};
+let coins=get("nxcoins",0),fav=get("nxfav",[]),day=get("nxday",{});
+const today=new Date().toDateString();if(day.d!==today)day={d:today,played:[],paid:false};
+function daily(){$("daily").textContent="🪙 "+coins+" coins • Aaj ka task: 3 alag games khelein ("+Math.min(3,day.played.length)+"/3)"+(day.paid?" ✅ +50":"");}
+function reward(n){coins+=n;put("nxcoins",coins);daily();}
+let shake=0,prev=0,pops=[],rings=[];
+const burst=(px,py,c)=>{beep(500+Math.random()*400);rings.push({x:px,y:py,r:6,t:1,c});for(let i=0;i<28;i++){const a=R()*7,v=1+R()*5;parts.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1,t:1,c:i%4?c:"#fff",s:2+R()*4});}};
+let overAt=0;const end=()=>{over=true;overAt=Date.now();beep(130,.4);shake=22;burst(180,240,"#f43f5e");};
+
+function balloon(){let list=[],spawn=0,time=30;return{tip:"Gubbare tap karein — 30 sec",
+ step(d){time-=d/60;spawn-=d;if(spawn<0){spawn=28;list.push({x:35+R()*290,y:510,v:1.5+R()*2,c:`hsl(${R()*360},85%,60%)`});}
+  list.forEach(b=>b.y-=b.v*d);list=list.filter(b=>b.y>-40);if(time<=0)end();},
+ draw(){box("#0c4a6e",0,0,360,480);list.forEach(b=>{const s=b.x+Math.sin(b.y/30)*8;b.s=s;box("#fff8",s,b.y+26,1,22);circle(b.c,s,b.y,26);circle("#fff6",s-8,b.y-9,6);});em("⏱ "+Math.max(0,Math.ceil(time)),320,22,16);},
+ tap(px,py){const i=list.findIndex(b=>Math.hypot(px-b.s,py-b.y)<32);if(i>=0){score++;burst(px,py,list[i].c);list.splice(i,1);}}};}
+
+function runner(){let lane=1,pos=180,obs=[],t=0,spawn=40,speed=4;const L=[90,180,270];return{tip:"Left / right tap karke bachein",
+ step(d){t+=d;speed+=.002*d;spawn-=d;if(spawn<0){spawn=Math.max(28,62-speed*3);obs.push({l:R()*3|0,y:-30});}pos+=(L[lane]-pos)*.25*d;
+  obs.forEach(o=>{o.y+=speed*d;if(!o.done&&Math.abs(o.y-400)<30&&Math.abs(L[o.l]-pos)<40)end();if(o.y>440&&!o.done){o.done=true;score++;}});obs=obs.filter(o=>o.y<520);},
+ draw(){box("#14532d",0,0,360,480);box("#78350f",45,0,270,480);for(let y=(t*speed)%60-60;y<480;y+=60){box("#fde68a55",134,y,3,30);box("#fde68a55",224,y,3,30);em("🌴",20,y,30);em("🌴",340,y+30,30);}
+  obs.forEach(o=>em("🪨",L[o.l],o.y,44));em("🏃",pos,400+Math.sin(t/4)*4,50);},
+ tap(px){lane=Math.max(0,Math.min(2,lane+(px<180?-1:1)));}};}
+
+function ride(icon,amp,base){return()=>{let y=300,vy=0,dist=0,air=false,obs=420,speed=base;const hill=a=>340+Math.sin(a*.018)*amp;return{tip:"Tap = jump. Patthar se bachein",
+ step(d){speed+=.0015*d;dist+=speed*d;vy+=.55*d;y+=vy*d;const h=hill(dist+80);if(vy>=0&&h-y<14){y=h;vy=0;air=false;}else air=true;
+  obs-=speed*d;if(obs<-30){obs=380+R()*220;score++;}if(Math.abs(obs-80)<24&&y>hill(dist+obs)-28)end();},
+ draw(){box("#1e1b4b",0,0,360,480);circle("#fde047",290,70,30);for(let i=0;i<4;i++)circle("#312e81",((i*140-dist*.2)%560+560)%560-80,360,90);
+  x.fillStyle="#166534";x.beginPath();x.moveTo(0,480);for(let a=0;a<=360;a+=8)x.lineTo(a,hill(dist+a));x.lineTo(360,480);x.fill();
+  em("🪨",obs,hill(dist+obs)-12,30);x.save();x.translate(80,y-22);x.scale(-1,1);x.rotate(air?.25:0);em(icon,0,0,48);x.restore();},
+ tap(){if(!air){vy=-11;air=true;}}};};}
+
+function cricket(){let by,v,hit,balls=0,msg="",wait=40,fly;const next=()=>{by=90;v=3.5+R()*3;hit=false;fly=null;};next();return{tip:"Ball bat ke paas aaye tab tap karein",
+ step(d){if(wait>0){wait-=d;return;}if(fly){fly.x+=fly.vx*d;fly.y+=fly.vy*d;}else by+=v*d;
+  if(by>440&&!hit){hit=true;msg="BOWLED!";end();}if(fly&&(fly.y<-20||fly.x<-20||fly.x>380)){if(++balls>=6)end();else{next();wait=30;}}},
+ draw(){box("#15803d",0,0,360,480);box("#d6b47a",130,60,100,400);box("#fff",130,400,100,3);em("🧍",180,70,40);em("🏏",210,395,hit?60:48);
+  circle("#dc2626",fly?fly.x:180,fly?fly.y:by,10);em(msg,180,200,34);em("Balls "+balls+"/6",310,22,15);},
+ tap(){if(hit||wait>0)return;const miss=Math.abs(by-395);if(miss>60)return;hit=true;const r=miss<12?6:miss<28?4:1;score+=r;msg=r===6?"SIX! 🎉":r===4?"FOUR!":"1 run";
+  fly={x:180,y:by,vx:R()*8-4,vy:-r-4};burst(180,by,"#fde047");}};}
+
+function reflex(){let t={x:180,y:240},life=100,max=100;return{tip:"Target gayab hone se pehle tap karein",
+ step(d){life-=d;if(life<=0)end();},
+ draw(){box("#0b1224",0,0,360,480);const r=14+28*life/max;circle("#f43f5e",t.x,t.y,r);circle("#fff",t.x,t.y,r*.65);circle("#f43f5e",t.x,t.y,r*.3);},
+ tap(px,py){if(Math.hypot(px-t.x,py-t.y)<50){score++;burst(t.x,t.y,"#22d3ee");t={x:50+R()*260,y:70+R()*340};max=life=Math.max(40,100-score*2);}}};}
+
+function jungle(){let y=360,vy=0,jumps=0,t=0,sp=3.5,segs=[{x:0,w:420}],gems=[];return{tip:"Tap = jump (2 baar = double jump)",
+ step(d){t+=d;sp+=.001*d;let e=segs[segs.length-1];while(e.x+e.w<600){const n={x:e.x+e.w+60+R()*70,w:110+R()*140};segs.push(n);gems.push({x:n.x+n.w/2,y:260+R()*70});e=n;}
+  segs.forEach(s=>s.x-=sp*d);gems.forEach(q=>q.x-=sp*d);const old=y;vy+=.55*d;y+=vy*d;if(old<=361&&y>=360&&segs.some(s=>80>s.x-10&&80<s.x+s.w+10)){y=360;vy=0;jumps=0;}
+  gems=gems.filter(q=>{if(Math.hypot(q.x-80,q.y-y+20)<34){score++;burst(q.x,q.y,"#22d3ee");return false;}return q.x>-20;});segs=segs.filter(s=>s.x+s.w>-20);if(y>500)end();},
+ draw(){box("#064e3b",0,0,360,480);for(let i=0;i<5;i++)em("🌳",((i*100-t)%500+500)%500-60,320,70);segs.forEach(s=>{box("#78350f",s.x,384,s.w,96);box("#22c55e",s.x,384,s.w,10);});gems.forEach(q=>em("💎",q.x,q.y+Math.sin(t/10)*5,26));em("🤠",80,y+Math.sin(t/3)*2,44);},
+ tap(){if(jumps<2){vy=-10.5;jumps++;}}};}
+
+function fight(){let hp=100,foe=100,t=0,next=90,block=0,punch=0,hurt=0;return{tip:"Left = Punch, Right = Block (❗ dikhe tab)",
+ step(d){t+=d;next-=d;block-=d;punch-=d;hurt-=d;if(next<=0){if(block>0)burst(120,280,"#38bdf8");else{hp-=20;hurt=15;burst(110,280,"#ef4444");}next=Math.max(45,110-score*10)+R()*40;if(hp<=0)end();}},
+ draw(){box("#450a0a",0,0,360,480);box("#57534e",0,340,360,140);box("#22c55e",20,45,Math.max(0,hp)*1.4,12);box("#ef4444",200,45,Math.max(0,foe)*1.4,12);
+  const b=Math.sin(t/8)*4,warn=next<35;em(hurt>0?"😵":"🥷",100+(punch>0?60:0),290+b,80);em("👹",260-(next<8?80:0),290-b,90);if(warn)em("❗",260,200,44);if(punch>0)em("💥",220,280,40);if(block>0)em("🛡️",145,290,50);
+  box("#dc2626",20,390,150,50);box("#2563eb",190,390,150,50);em("👊 PUNCH",95,415,18);em("🛡️ BLOCK",265,415,18);},
+ tap(px){if(px>=180){block=28;punch=0;}else if(punch<=-6&&block<=0){punch=10;foe-=8;if(foe<=0){score++;foe=100;hp=Math.min(100,hp+30);burst(260,280,"#fde047");}}}};}
+
+function space(){let px=180,tx=180,t=0,shot=0,spawn=30,bul=[],foes=[];return{tip:"Jahan tap karenge, jahaz wahan jayega",
+ step(d){t+=d;shot-=d;spawn-=d;px+=(tx-px)*.15*d;if(shot<0){shot=14;bul.push({x:px,y:390});}if(spawn<0){spawn=Math.max(18,50-score);foes.push({x:30+R()*300,y:-30,v:1.5+R()+score*.03});}
+  bul.forEach(b=>b.y-=8*d);foes.forEach(f=>{f.y+=f.v*d;bul.forEach(b=>{if(!f.dead&&!b.dead&&Math.hypot(b.x-f.x,b.y-f.y)<24){f.dead=b.dead=true;score++;burst(f.x,f.y,"#fb923c");}});if(!f.dead&&(f.y>470||Math.hypot(f.x-px,f.y-410)<34))end();});bul=bul.filter(b=>!b.dead&&b.y>0);foes=foes.filter(f=>!f.dead);},
+ draw(){box("#020617",0,0,360,480);for(let i=0;i<40;i++)box("#fff8",(i*97)%360,(i*53+t*(1+i%3))%480,2,2);bul.forEach(b=>box("#fde047",b.x-2,b.y,4,12));foes.forEach(f=>em("👾",f.x,f.y,38));em("🚀",px,410,46);},
+ tap(a){tx=a;}};}
+
+function chess(){let b=[..."rnbqkbnrpppppppp",...Array(32).fill(""),..."PPPPPPPPRNBQKBNR"],sel=-1,white=true,wait=0,msg="Aapki baari (safed)";
+ const SYM={p:"♟",n:"♞",b:"♝",r:"♜",q:"♛",k:"♚"},VAL={p:1,n:3,b:3,r:5,q:9,k:99},isW=p=>p===p.toUpperCase();
+ const moves=(b,i)=>{const p=b[i],w=isW(p),k=p.toLowerCase(),r=i>>3,c=i%8,o=[];const at=(y,x)=>y>=0&&y<8&&x>=0&&x<8?b[y*8+x]:null;
+  const add=(y,x)=>{const q=at(y,x);if(q===null||(q&&isW(q)===w))return false;o.push(y*8+x);return !q;};
+  if(k==="p"){const s=w?-1:1;if(at(r+s,c)===""){o.push((r+s)*8+c);if(r===(w?6:1)&&at(r+2*s,c)==="")o.push((r+2*s)*8+c);}for(const x of[c-1,c+1]){const q=at(r+s,x);if(q&&isW(q)!==w)o.push((r+s)*8+x);}}
+  else if(k==="n")[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].forEach(([y,x])=>add(r+y,c+x));
+  else{const D=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];(k==="r"?D.slice(0,4):k==="b"?D.slice(4):D).forEach(([y,x])=>{for(let n=1;n<8;n++){if(!add(r+y*n,c+x*n)||k==="k")break;}});}return o;};
+ const attacked=(b,i,byW)=>b.some((p,j)=>p&&isW(p)===byW&&moves(b,j).includes(i));
+ const apply=(b,f,t)=>{const n=b.slice();n[t]=n[f];n[f]="";if(n[t]==="P"&&t<8)n[t]="Q";if(n[t]==="p"&&t>55)n[t]="q";return n;};
+ const inCheck=(b,w)=>attacked(b,b.indexOf(w?"K":"k"),!w);
+ const legal=(b,w)=>b.flatMap((p,f)=>p&&isW(p)===w?moves(b,f).filter(t=>!inCheck(apply(b,f,t),w)).map(t=>[f,t]):[]);
+ const move=(f,t)=>{if(b[t])burst((t%8)*45+22,(t>>3)*45+72,"#fde047");b=apply(b,f,t);white=!white;const chk=inCheck(b,white);
+  if(!legal(b,white).length){msg=chk?(white?"Checkmate! Computer jeeta":"Checkmate! Aap jeete 🎉"):"Stalemate - Draw";if(chk&&!white)score=1;end();}else msg=(chk?"Check! ":"")+(white?"Aapki baari":"Computer soch raha hai");wait=35;};
+ return{tip:"Mohra chunein, phir hare ghar par tap",
+ step(d){if(white)return;wait-=d;if(wait>0)return;let best,bv=-999;for(const[f,t]of legal(b,false)){const n=apply(b,f,t);let v=(b[t]?VAL[b[t].toLowerCase()]*10:0)-(attacked(n,t,true)?VAL[b[f].toLowerCase()]*9:0)+(inCheck(n,true)?2:0)+R()*3;if(v>bv){bv=v;best=[f,t];}}move(...best);},
+ draw(){box("#0f172a",0,0,360,480);const hi=sel<0?[]:legal(b,true).filter(m=>m[0]===sel).map(m=>m[1]);b.forEach((p,i)=>{const X=(i%8)*45,Y=(i>>3)*45+50;box(i===sel?"#f59e0b":((i%8+(i>>3))%2?"#769656":"#eeeed2"),X,Y,45,45);if(hi.includes(i))circle("#16a34a99",X+22,Y+22,10);
+   if(p){x.font="36px serif";x.textAlign="center";x.textBaseline="middle";x.fillStyle=isW(p)?"#fff":"#111";x.strokeStyle=isW(p)?"#111":"#fff";x.lineWidth=2;x.strokeText(SYM[p.toLowerCase()]+"\uFE0E",X+22,Y+24);x.fillText(SYM[p.toLowerCase()]+"\uFE0E",X+22,Y+24);}});em(msg,180,435,16);},
+ tap(px,py){if(!white||py<50||py>=410)return;const i=((py-50)/45|0)*8+(px/45|0);if(b[i]&&isW(b[i]))sel=i;else if(sel>=0&&legal(b,true).some(m=>m[0]===sel&&m[1]===i)){move(sel,i);sel=-1;}}};}
+
+function ludo(){const P="1,6 2,6 3,6 4,6 5,6 6,5 6,4 6,3 6,2 6,1 6,0 7,0 8,0 8,1 8,2 8,3 8,4 8,5 9,6 10,6 11,6 12,6 13,6 14,6 14,7 14,8 13,8 12,8 11,8 10,8 9,8 8,9 8,10 8,11 8,12 8,13 8,14 7,14 6,14 6,13 6,12 6,11 6,10 6,9 5,8 4,8 3,8 2,8 1,8 0,8 0,7 0,6".split(" ").map(s=>s.split(",").map(Number)),SAFE=[0,8,13,21,26,34,39,47],COL=["#dc2626","#eab308"],START=[0,26];
+ const T=[0,1].map(()=>[0,1,2,3].map(()=>({p:-1})));let turn=0,die=0,wait=30,msg="Dice ke liye tap karein";
+ const cell=(s,p,i)=>p<0?(s?[10.5+(i%2)*2,10.5+(i>>1)*2]:[1.5+(i%2)*2,1.5+(i>>1)*2]):p<=50?P[(START[s]+p)%52]:[s?14-(p-50):p-50,7];
+ const xy=([a,c])=>[a*24+12,c*24+52];const can=()=>T[turn].filter(k=>k.p<0?die===6:k.p+die<=56);
+ const next=()=>{if(die!==6)turn=1-turn;die=0;wait=40;};
+ const go=k=>{k.p=k.p<0?0:k.p+die;if(k.p<=50){const at=(START[turn]+k.p)%52;if(!SAFE.includes(at))T[1-turn].forEach(o=>{if(o.p>=0&&o.p<=50&&(START[1-turn]+o.p)%52===at){o.p=-1;burst(...xy(P[at]),COL[1-turn]);}});}
+  if(T[turn].every(q=>q.p===56)){msg=turn?"Computer jeeta":"Aap jeete 🎉";if(!turn)score=1;end();return;}next();};
+ const roll=()=>{die=1+(R()*6|0);const m=can();msg=(turn?"Computer":"Aap")+": "+die;if(!m.length){wait=45;}else if(!turn&&m.length>1)msg+=" - goti chunein";else wait=30;};
+ return{tip:"6 aane par goti bahar niklegi",
+ step(d){wait-=d;if(wait>0)return;if(!die){if(turn)roll();return;}const m=can();if(!m.length){if(die===6)die=1;next();}else if(turn)go(m.sort((a,c)=>c.p-a.p)[0]);else if(m.length===1)go(m[0]);},
+ draw(){box("#f8fafc",0,0,360,480);box("#fecaca",0,40,144,144);box("#fef08a",216,256,144,144);box("#bbf7d0",216,40,144,144);box("#bfdbfe",0,256,144,144);box("#334155",144,184,72,72);
+  P.forEach((q,i)=>{const[X,Y]=xy(q);box("#94a3b8",X-12,Y-12,24,24);box(SAFE.includes(i)?"#cbd5e1":"#fff",X-11,Y-11,22,22);});for(let i=1;i<7;i++){box(COL[0],i*24+1,209,22,22);box(COL[1],(14-i)*24+1,209,22,22);}
+  T.forEach((list,s)=>list.forEach((k,i)=>{const[X,Y]=xy(cell(s,k.p,i));k.x??=X;k.y??=Y;k.x+=(X-k.x)*.2;k.y+=(Y-k.y)*.2;const o=k.p<0?0:i*2-3;circle("#111",k.x+o,k.y+o,10);circle(COL[s],k.x+o,k.y+o,8);if(s===turn&&die&&can().includes(k))circle("#fff",k.x+o,k.y+o,3);}));
+  box("#0f172a",0,402,360,78);em(die?"⚀⚁⚂⚃⚄⚅"[die-1]:"🎲",40,425,38);em(msg,210,425,16);},
+ tap(px,py){if(turn||wait>0&&!die)return;if(!die){roll();return;}const m=can();const k=m.find(k=>Math.hypot(k.x-px,k.y-py)<22);if(k)go(k);}};}
+
+function snake(){let s=[[9,12]],dir=[1,0],f=[14,12],t=0;return{tip:"Jis taraf mudna ho wahan tap karein",
+ step(d){t+=d;if(t<9)return;t=0;const h=[s[0][0]+dir[0],s[0][1]+dir[1]];if(h[0]<0||h[0]>17||h[1]<2||h[1]>21||s.some(q=>q+""===h+""))return end();s.unshift(h);if(h+""===f+""){score++;burst(h[0]*20+10,h[1]*20+10,"#f43f5e");f=[R()*18|0,2+(R()*20|0)];}else s.pop();},
+ draw(){box("#052e16",0,0,360,480);s.forEach((q,i)=>circle(i?"#4ade80":"#fde047",q[0]*20+10,q[1]*20+10,10));em("🍎",f[0]*20+10,f[1]*20+10,20);},
+ tap(a,c){const dx=a-s[0][0]*20-10,dy=c-s[0][1]*20-10;if(dir[0])dir=[0,dy<0?-1:1];else dir=[dx<0?-1:1,0];}};}
+
+function brick(){let pad=180,bx=180,by=400,vx=3,vy=-4,br=[];const fill=()=>{for(let i=0;i<30;i++)br.push({x:6+(i%6)*59,y:50+(i/6|0)*24});};fill();return{tip:"Jahan tap karein, paddle wahan",
+ step(d){bx+=vx*d;by+=vy*d;if(bx<8||bx>352){vx=bx<8?Math.abs(vx):-Math.abs(vx);}if(by<8)vy=Math.abs(vy);if(vy>0&&by>418&&by<434&&Math.abs(bx-pad)<48){vy=-Math.abs(vy);vx=(bx-pad)/9;}
+  const i=br.findIndex(q=>bx>q.x&&bx<q.x+54&&by>q.y&&by<q.y+20);if(i>=0){br.splice(i,1);vy=-vy;score++;burst(bx,by,"#22d3ee");if(!br.length)fill();}if(by>480)end();},
+ draw(){box("#0b1120",0,0,360,480);br.forEach(q=>box(`hsl(${q.y*2},80%,60%)`,q.x,q.y,54,20));box("#fbbf24",pad-42,426,84,12);circle("#fff",bx,by,8);},
+ tap(a){pad=a;}};}
+
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function zone(){let me={x:180,y:240},to={x:180,y:240},foes=[],shots=[],r=260,spawn=20,shot=0;return{tip:"Tap karke chalein, goli apne aap chalegi",
+ step(d){spawn-=d;shot-=d;r=Math.max(90,r-.05*d);const l=dist(me,to);if(l>3){me.x+=(to.x-me.x)/l*2.8*d;me.y+=(to.y-me.y)/l*2.8*d;}
+  if(spawn<0){spawn=Math.max(22,70-score*2);const a=R()*7;foes.push({x:180+Math.cos(a)*300,y:240+Math.sin(a)*300});}
+  foes.forEach(f=>{const n=dist(f,me)||1;f.x+=(me.x-f.x)/n*(1+score*.015)*d;f.y+=(me.y-f.y)/n*(1+score*.015)*d;if(n<24)end();});
+  if(shot<0&&foes.length){shot=20;const f=foes.reduce((a,c)=>dist(c,me)<dist(a,me)?c:a),n=dist(f,me)||1;shots.push({x:me.x,y:me.y,vx:(f.x-me.x)/n*8,vy:(f.y-me.y)/n*8});}
+  shots.forEach(s=>{s.x+=s.vx*d;s.y+=s.vy*d;const i=foes.findIndex(f=>dist(f,s)<18);if(i>=0){burst(s.x,s.y,"#fb923c");foes.splice(i,1);s.x=-99;score++;}});shots=shots.filter(s=>s.x>0&&s.x<360&&s.y>0&&s.y<480);
+  if(dist(me,{x:180,y:240})>r)end();},
+ draw(){box("#450a0a",0,0,360,480);circle("#3f6212",180,240,r);shots.forEach(s=>circle("#fde047",s.x,s.y,4));foes.forEach(f=>em("🧟",f.x,f.y,30));em("🪖",me.x,me.y,34);},
+ tap(x,y){to={x,y};}};}
+
+function match(E=["🍎","🍇","🍋","🥝","🫐"]){const rnd=()=>({e:E[R()*5|0],o:0});let b=Array.from({length:42},rnd),sel=-1,moves=20,wait=20;
+ const found=()=>{const s=new Set();for(let i=0;i<42;i++){if(i%6<4&&b[i].e===b[i+1].e&&b[i].e===b[i+2].e)[i,i+1,i+2].forEach(k=>s.add(k));if(i<30&&b[i].e===b[i+6].e&&b[i].e===b[i+12].e)[i,i+6,i+12].forEach(k=>s.add(k));}return[...s];};
+ const clear=()=>{const m=found();if(!m.length)return false;score+=m.length;m.forEach(i=>{burst(i%6*60+30,(i/6|0)*60+70,"#f472b6");b[i]=null;});for(let c=0;c<6;c++){const col=[];for(let r=6;r>=0;r--)if(b[r*6+c])col.push({c:b[r*6+c],r});for(let r=6,k=0;r>=0;r--,k++){const q=col[k];if(q){q.c.o+=(q.r-r)*60;b[r*6+c]=q.c;}else b[r*6+c]={...rnd(),o:-240};}}return true;};
+ for(let i=0;i<42;i++)while((i%6>1&&b[i].e===b[i-1].e&&b[i].e===b[i-2].e)||(i>11&&b[i].e===b[i-6].e&&b[i].e===b[i-12].e))b[i]=rnd();
+ return{tip:"Do paas wale tap karke 3 milayein",
+ step(d){b.forEach(c=>c.o+=(0-c.o)*.2*d);wait-=d;if(wait<0){if(clear())wait=22;else if(moves<=0)end();}},
+ draw(){box("#3b0764",0,0,360,480);b.forEach((c,i)=>{const x0=i%6*60,y0=(i/6|0)*60+40;box(i===sel?"#fbbf2488":"#ffffff12",x0+2,y0+2,56,56);em(c.e,x0+30,y0+30+c.o,36);});em("Moves "+moves,310,22,15);},
+ tap(px,py){if(wait>0||moves<=0||py<40||py>=460)return;const i=((py-40)/60|0)*6+(px/60|0);const adj=sel>=0&&Math.abs(i%6-sel%6)+Math.abs((i/6|0)-(sel/6|0))===1;if(!adj){sel=i;return;}[b[i],b[sel]]=[b[sel],b[i]];if(found().length){moves--;wait=8;}else[b[i],b[sel]]=[b[sel],b[i]];sel=-1;}};}
+
+function merge(){let b=Array(16).fill(0);const add=()=>{const f=b.map((v,i)=>v?-1:i).filter(i=>i>=0);if(f.length)b[f[R()*f.length|0]]=R()<.9?2:4;};add();add();
+ const slide=(dx,dy,real)=>{let moved=false;const n=b.slice();for(let l=0;l<4;l++){const ids=[0,1,2,3].map(k=>dx?l*4+(dx<0?k:3-k):(dy<0?k:3-k)*4+l),v=ids.map(i=>b[i]).filter(Boolean),o=[];for(let k=0;k<v.length;k++){if(v[k]===v[k+1]){o.push(v[k]*2);if(real)score+=v[k]*2;k++;}else o.push(v[k]);}ids.forEach((i,k)=>{n[i]=o[k]||0;if(n[i]!==b[i])moved=true;});}if(real&&moved){b=n;add();}return moved;};
+ return{tip:"Upar, neeche, left, right tap karein",step(){},
+ draw(){box("#1c1917",0,0,360,480);b.forEach((v,i)=>{const X=i%4*86+10,Y=(i/4|0)*86+80;box(v?`hsl(${40-Math.log2(v)*12},85%,55%)`:"#44403c",X,Y,80,80);if(v)em(v,X+40,Y+40,28);});},
+ tap(px,py){const dx=px-180,dy=py-250;if(Math.abs(dx)>Math.abs(dy))slide(Math.sign(dx),0,true);else slide(0,Math.sign(dy),true);if(![[1,0],[-1,0],[0,1],[0,-1]].some(([a,c])=>slide(a,c,false)))end();}};}
+
+function worm(){let a=0,want=0,body=Array.from({length:14},()=>({x:180,y:240})),food=Array.from({length:14},()=>({x:20+R()*320,y:50+R()*390})),bot=Array.from({length:18},()=>({x:40,y:60})),ba=.5;return{tip:"Tap ki taraf mudega. Laal saanp se bachein",
+ step(d){let t=Math.atan2(Math.sin(want-a),Math.cos(want-a));a+=Math.max(-.08,Math.min(.08,t))*d;const h={x:body[0].x+Math.cos(a)*2.6*d,y:body[0].y+Math.sin(a)*2.6*d};body.unshift(h);body.pop();
+  ba+=(R()-.5)*.25;const q={x:(bot[0].x+Math.cos(ba)*1.8*d+360)%360,y:(bot[0].y+Math.sin(ba)*1.8*d+480)%480};bot.unshift(q);bot.pop();
+  food.forEach(f=>{if(dist(f,h)<14){score++;burst(f.x,f.y,"#a3e635");f.x=20+R()*320;f.y=50+R()*390;for(let i=0;i<4;i++)body.push({...body.at(-1)});}});if(h.x<0||h.x>360||h.y<0||h.y>480||bot.some(s=>dist(s,h)<13))end();},
+ draw(){box("#082f49",0,0,360,480);food.forEach(f=>circle("#fde047",f.x,f.y,5));bot.forEach(s=>circle("#ef4444",s.x,s.y,8));body.forEach((s,i)=>circle(i%6<3?"#22c55e":"#86efac",s.x,s.y,9));circle("#fff",body[0].x,body[0].y,3);},
+ tap(x,y){want=Math.atan2(y-body[0].y,x-body[0].x);}};}
+
+function castle(){let foes=[],tow=[],gold=100,life=5,spawn=40,n=0,lines=[];return{tip:"Tap karke tower lagayein (50 gold)",
+ step(d){spawn-=d;if(spawn<0){spawn=Math.max(30,90-n);n++;foes.push({y:-20,x:180,hp:3+n/6});}lines=[];foes.forEach(f=>{f.y+=(.8+n*.008)*d;f.x=180+Math.sin(f.y/55)*90;});
+  tow.forEach(t=>{t.cd-=d;const f=foes.find(f=>f.hp>0&&dist(t,f)<100);if(f&&t.cd<0){t.cd=30;t.aim=f;t.flash=6;f.hp--;if(f.hp<=0){score++;gold+=12;burst(f.x,f.y,"#c084fc");}}t.flash-=d;if(t.flash>0)lines.push([t,t.aim]);});
+  foes=foes.filter(f=>{if(f.hp<=0)return false;if(f.y>440){life--;shake=12;return false;}return true;});if(life<=0)end();},
+ draw(){box("#365314",0,0,360,480);for(let y=0;y<460;y+=10)circle("#a16207",180+Math.sin(y/55)*90,y,22);tow.forEach(t=>em("🗼",t.x,t.y,38));lines.forEach(([a,c])=>{x.strokeStyle="#fde047";x.lineWidth=3;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(c.x,c.y);x.stroke();});foes.forEach(f=>em("👹",f.x,f.y,28));em("🏰",180+Math.sin(8)*90,445,44);em("💰"+gold+"  ❤️"+life,285,22,16);},
+ tap(px,py){if(gold>=50&&Math.abs(px-180-Math.sin(py/55)*90)>34){gold-=50;tow.push({x:px,y:py,cd:0,flash:0});}}};}
+
+function catcher(){const C=["#ef4444","#22c55e","#3b82f6"];let k=0,y=0,c=0;return{tip:"Tap karke tokri ka rang badlein",
+ step(d){y+=3*d;if(y>400){if(c!==k)return end();score++;burst(180,400,C[c]);y=0;c=R()*3|0;}},
+ draw(){box("#111827",0,0,360,480);circle(C[c],180,y,20);box(C[k],130,410,100,36);},tap(){k=(k+1)%3;}};}
+function colorword(){const N=["LAAL","HARA","NEELA","PEELA"],C=["#ef4444","#22c55e","#3b82f6","#facc15"];let w,k,t;const next=()=>{w=R()*4|0;k=R()<.5?w:R()*4|0;t=200;};next();return{tip:"Shabd aur rang same? Haan ya Na",
+ step(d){t-=d;if(t<0)end();},
+ draw(){box("#0f172a",0,0,360,480);x.font="bold 64px system-ui";x.textAlign="center";x.fillStyle=C[k];x.fillText(N[w],180,190);box("#fbbf24",30,60,t*1.5,8);box("#16a34a",30,330,140,70);box("#dc2626",190,330,140,70);em("Haan",100,365,24);em("Na",260,365,24);},
+ tap(px,py){if(py<320||py>410)return;if((px<180)===(w===k)){score++;burst(px,py,C[k]);next();}else end();}};}
+function memory(){const v=[..."🐶🐱🦊🐼🐸🦁🐵🐯"].flatMap(e=>[e,e]).sort(()=>R()-.5);let open=[],got=new Set(),wait=0,time=60;return{tip:"Jodi milayein, 60 second",
+ step(d){time-=d/60;if(wait>0){wait-=d;if(wait<=0)open=[];}if(time<=0)end();},
+ draw(){box("#1e1b4b",0,0,360,480);v.forEach((e,i)=>{const X=i%4*86+10,Y=(i>>2)*86+70,up=got.has(i)||open.includes(i);box(up?"#e2e8f0":"#7c3aed",X,Y,80,80);em(up?e:"❓",X+40,Y+42,36);});em("⏱ "+Math.ceil(time),315,22,16);},
+ tap(px,py){const c=(px-10)/86|0,r=Math.floor((py-70)/86),i=r*4+c;if(wait>0||r<0||r>3||c>3||got.has(i)||open.includes(i))return;open.push(i);if(open.length===2){if(v[open[0]]===v[open[1]]){open.forEach(j=>got.add(j));score++;open=[];burst(px,py,"#22c55e");}else wait=40;}}};}
+const candy=()=>match(["🍬","🍭","🍫","🍩","🧁"]);
+const GAMES=[["Candy Blast","🍬","#be185d",candy],["Color Catch","🔴","#374151",catcher],["Color Word","🌈","#1e3a8a",colorword],["Memory Cards","🧠","#5b21b6",memory],["Zone Survivor","🪖","#3f6212",zone],["Fruit Match","🍇","#6b21a8",match],["Merge 2048","🔢","#b45309",merge],["Worm Arena","🐛","#075985",worm],["Castle Defense","🏰","#4d7c0f",castle],["Ludo","🎲","#b91c1c",ludo],["Chess","♟️","#475569",chess],["Snake","🐍","#166534",snake],["Brick Breaker","🧱","#9a3412",brick],["Balloon Pop","🎈","#0369a1",balloon],["Temple Dash","🏃","#92400e",runner],["Super Over Cricket","🏏","#15803d",cricket],
+["Cycle Rush","🚴","#0e7490",ride("🚴",12,3.6)],["Bike Turbo","🏍️","#be123c",ride("🏍️",18,5)],["Hill Climb","🚙","#4d7c0f",ride("🚙",40,3.8)],["Neon Reflex","🎯","#7e22ce",reflex],["Jungle Quest","🤠","#065f46",jungle],["Ninja Fight","🥷","#991b1b",fight],["Space Strike","🚀","#1e3a8a",space]];
+
+function loop(now){const d=Math.min(3,(now-last)/16.7||1);last=now;if(!over&&!done&&!paused)g.step(d*Math.min(1.8,1+(lv-1)*.07));if(!done&&score>=goal){done=true;doneAt=Date.now();reward(10);[523,659,784,1047].forEach((f,i)=>beep(f,.2,i*.12));burst(80,150,"#22d3ee");burst(280,150,"#f472b6");burst(180,200,"#fde047");try{localStorage.setItem("nxl"+GAMES[cur][0],lv+1)}catch(e){}}x.save();if(shake>0){x.translate((R()-.5)*shake,(R()-.5)*shake);shake-=d;}g.draw();x.restore();
+ if(score>prev){pops.push({t:1,n:score-prev});prev=score;}
+ rings.forEach(o=>{o.r+=4*d;o.t-=.05*d;x.globalAlpha=Math.max(0,o.t);x.strokeStyle=o.c;x.lineWidth=4*Math.max(0,o.t);x.beginPath();x.arc(o.x,o.y,o.r,0,7);x.stroke();});rings=rings.filter(o=>o.t>0);
+ pops.forEach(o=>{o.t-=.02*d;x.globalAlpha=Math.max(0,o.t);em("+"+o.n,180,90+o.t*50,24+o.t*14);});pops=pops.filter(o=>o.t>0);x.globalAlpha=1;
+ parts.forEach(p=>{p.x+=p.vx*d;p.y+=p.vy*d;p.vy+=.15*d;p.t-=.025*d;x.globalAlpha=Math.max(0,p.t);x.shadowBlur=12;x.shadowColor=p.c;circle(p.c,p.x,p.y,(p.s||4)*Math.max(.2,p.t));x.shadowBlur=0;});x.globalAlpha=1;parts=parts.filter(p=>p.t>0);
+ box("#000a",4,4,140,30);x.textAlign="left";x.fillStyle="#fff";x.font="bold 18px system-ui";x.fillText("Score "+score,12,22);em(g.tip,180,464,13);
+ if(paused){box("#000a",0,0,360,480);em("⏸ Paused",180,240,34);}if(done){box("#000b",30,190,300,100);em("Level "+lv+" complete! 🎉",180,222,24);em("Agle level ke liye tap karein",180,262,15);}else if(over){box("#000a",40,190,280,100);em("Game Over • "+score,180,220,24);em("Best "+best+" — tap to restart",180,262,14);best=Math.max(best,score);}
+ raf=requestAnimationFrame(loop);}
+let cur,lv=1,goal=1,done=false,doneAt=0;
+const GOALS={"Candy Blast":[20,5,60],"Fruit Match":[20,5,60],"Color Catch":[5,2,40],"Color Word":[6,2,40],"Memory Cards":[8,0,8],"Zone Survivor":[10,5,80],"Ninja Fight":[2,1,15],"Space Strike":[10,5,80],"Jungle Quest":[5,2,30],"Temple Dash":[10,4,60],"Worm Arena":[5,2,30],"Cycle Rush":[5,2,30],"Bike Turbo":[5,2,30],"Hill Climb":[5,2,30],"Merge 2048":[200,200,3000],"Balloon Pop":[12,3,35],"Ludo":[1,0,1],"Chess":[1,0,1],"Castle Defense":[10,5,60],"Super Over Cricket":[8,2,24],"Snake":[5,2,40],"Brick Breaker":[10,5,90],"Neon Reflex":[10,3,50]};
+function start(i){if($("play").style.display!=="grid"){makeAd("adPlay");if(innerWidth>=900)makeAd("adSide");}cur=i;cancelAnimationFrame(raf);const G=GAMES[i];g=G[3]();score=0;over=false;parts=[];pops=[];rings=[];shake=prev=0;
+ try{best=+localStorage.getItem("nx"+i)||0}catch(e){best=0}try{lv=+localStorage.getItem("nxl"+G[0])||1}catch(e){lv=1}const q=GOALS[G[0]];goal=Math.min(q[2],q[0]+(lv-1)*q[1]);done=false;setPause(false);if(!day.played.includes(G[0])){day.played.push(G[0]);if(day.played.length>=3&&!day.paid){day.paid=true;reward(50);}put("nxday",day);daily();}$("name").textContent=G[0]+" • Level "+lv+" • Task: "+(goal===1?"game jeetein":"score "+goal);$("play").style.display="grid";last=performance.now();raf=requestAnimationFrame(loop);}
+cv.onpointerdown=e=>{e.preventDefault();if(paused)return;if(done){if(Date.now()-doneAt>600)start(cur);return;}if(over){if(Date.now()-overAt<700)return;try{localStorage.setItem("nx"+cur,best)}catch(_){}start(cur);return;}
+ const r=cv.getBoundingClientRect();g.tap((e.clientX-r.left)*360/r.width,(e.clientY-r.top)*480/r.height);};
+$("close").onclick=()=>{try{localStorage.setItem("nx"+cur,Math.max(best,score))}catch(e){}cancelAnimationFrame(raf);$("play").style.display="none";$("adPlay").innerHTML="";$("adSide").innerHTML="";};
+
+const CATS={"Action":["Zone Survivor","Ninja Fight","Space Strike"],"Adventure":["Jungle Quest","Temple Dash","Worm Arena"],"Racing":["Cycle Rush","Bike Turbo","Hill Climb"],"Puzzle":["Candy Blast","Fruit Match","Merge 2048","Memory Cards"],"Colour":["Color Catch","Color Word","Balloon Pop"],"Board & Strategy":["Ludo","Chess","Castle Defense"],"Sports & Arcade":["Super Over Cricket","Snake","Brick Breaker","Neon Reflex"]};
+let tab="All";
+function show(sel){tab=sel;const q=($("q").value||"").toLowerCase();$("cats").innerHTML="";$("local").innerHTML="";
+ ["All","⭐ Favourites",...Object.keys(CATS)].forEach(c=>{const b=document.createElement("button");b.className="b";b.style.opacity=c===sel?1:.5;b.textContent=c;b.onclick=()=>show(c);$("cats").appendChild(b);});
+ for(const c in CATS){if(sel!=="All"&&sel!=="⭐ Favourites"&&sel!==c)continue;const names=CATS[c].filter(n=>n.toLowerCase().includes(q)&&(sel!=="⭐ Favourites"||fav.includes(n)));if(!names.length)continue;
+  const h=document.createElement("h2"),grid=document.createElement("div");h.textContent=c;grid.className="grid";
+  names.forEach(n=>{const i=GAMES.findIndex(G=>G[0]===n),G=GAMES[i],b=document.createElement("button"),st=document.createElement("span");b.className="card";b.innerHTML=`<div class="th" style="background:${G[2]}"><span>${G[1]}</span></div><p>${n}</p>`;
+   st.textContent=fav.includes(n)?"⭐":"☆";st.style.cssText="position:absolute;top:4px;right:8px;font-size:24px;z-index:1";st.onclick=e=>{e.stopPropagation();fav=fav.includes(n)?fav.filter(v=>v!==n):[...fav,n];put("nxfav",fav);show(tab);};
+   b.appendChild(st);b.onclick=()=>start(i);grid.appendChild(b);});
+  $("local").appendChild(h);$("local").appendChild(grid);}
+ if(!$("local").innerHTML&&sel==="⭐ Favourites")$("local").appendChild(Object.assign(document.createElement("p"),{textContent:"Kisi game ke ☆ par tap karke favourite banayein."}));}
+$("q").oninput=()=>show(tab);show("All");daily();
+const PAGES={"About Us":"Nexora Arcade ek free browser games website hai. Founder: Satyavrat. Phone ya PC par bina download ke khelein.","Privacy Policy":"Khelne ke liye account nahi chahiye. Levels, coins aur favourites sirf aapke browser mein save hote hain. Ads dikhane wale partners (jaise Adsterra) cookies ya aisi technology use kar sakte hain aur aapke device ki jankari le sakte hain.","Terms":"Games manoranjan ke liye hain. Coins ki koi paise wali value nahi hai. YouTube Playables YouTube par khulte hain aur unke apne niyam lagte hain.","Contact":"Email: asmusicproduction0@gmail.com"};
+for(const k in PAGES){const b=document.createElement("button");b.textContent=k;b.style.cssText="background:none;border:0;color:#22d3ee;cursor:pointer";b.onclick=()=>{$("infoT").textContent=k;$("infoB").textContent=PAGES[k];$("info").style.display="grid";};$("pages").appendChild(b);}
+$("infoX").onclick=()=>$("info").style.display="none";
+const setPause=v=>{paused=v;$("pause").textContent=v?"▶ Resume":"⏸ Pause";};
+$("pause").onclick=()=>setPause(!paused);onblur=()=>{if($("play").style.display==="grid")setPause(true);};
+$("mute").textContent=mute?"🔇":"🔊";$("mute").onclick=()=>{mute=!mute;put("nxmute",mute);$("mute").textContent=mute?"🔇":"🔊";};
+["UgkxlGBqYUEqfhyhjhfuH2g4KrDGJaQCZ1lG","UgkxBdnJ-25EiKYWlhR-XlbXoXfm6lXJrkvA","UgkxaCNp_zDRlLm3MoOcY5I3g-V2lzNNxt9W","Ugkx25IDgCy2GYvy8KDcKKwLWaUnKPF_QNha","UgkxXmpU3hg3qODyDnjXNGQou-1oLoP_tV_Q","UgkxynW6rRvZNh_fIQZZQvsSl92aCsjjtOjH","UgkxVzNUgF-M5pj9tsdv5wbHTwhUMEsDfDuv","UgkxQwX6Fp5lAYVDu0mgVXkaGnOROoN66TJS"]
+.forEach((id,i)=>$("yt").insertAdjacentHTML("beforeend",`<a class="card" href="https://youtube.com/playables/${id}" target="_blank" rel="noopener"><div class="th" style="background:#991b1b"><span>▶️</span></div><p>YouTube Playable #${i+1}</p></a>`));
+</script>
+</body></html>
